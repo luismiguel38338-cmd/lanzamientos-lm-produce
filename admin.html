@@ -123,6 +123,7 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
       <button data-sec="soporte">📥 Soporte</button>
       <button data-sec="stats">📊 Estadísticas</button>
       <button data-sec="notis">🔔 Notificaciones</button>
+      <button data-sec="forms">📝 Formularios</button>
       <button data-sec="config">⚙️ Configuración</button>
     </nav>
     <main>
@@ -130,6 +131,14 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
         <h2>Panel principal</h2>
         <p class="ayuda">Resumen en vivo de tu plataforma. Los cambios que guardes se publican desde el servidor y se ven en la página pública.</p>
         <div class="cards" id="resumen"></div>
+        <h3>⚡ Acciones rápidas</h3>
+        <div class="acciones" style="flex-wrap:wrap;gap:.5rem">
+          <button class="btn gris" data-ir="anuncios">📣 Publicar un comunicado</button>
+          <button class="btn gris" data-ir="forms">📝 Crear un formulario</button>
+          <button class="btn gris" data-ir="usuarios">👥 Ver usuarios</button>
+          <button class="btn gris" data-ir="soporte">📥 Revisar soporte</button>
+          <button class="btn gris" data-ir="apps">📱 Gestionar aplicaciones</button>
+        </div>
         <h3>🕘 Últimas actividades administrativas</h3>
         <div id="actividad"><p class="ayuda">Cargando…</p></div>
       </section>
@@ -163,6 +172,15 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
         <p class="ayuda">El anuncio se ve arriba de la página pública para todos los visitantes.</p>
         <label>Anuncio general (déjalo vacío para no mostrar ninguno)</label>
         <input type="text" id="an-texto" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
+        <h3 style="margin-top:1rem">⚡ Comunicados en 1 clic</h3>
+        <p class="ayuda">Toca uno y se publica al momento en la página:</p>
+        <div class="acciones" style="flex-wrap:wrap;gap:.5rem">
+          <button class="btn gris" data-comunicado="🚀 ¡Nuevo lanzamiento disponible! Entra y descúbrelo ahora.">🚀 Nuevo lanzamiento</button>
+          <button class="btn gris" data-comunicado="🔔 ¡Nueva actualización disponible! Revisa la sección «Ya disponibles».">🔔 Nueva actualización</button>
+          <button class="btn gris" data-comunicado="🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!">🛠️ Mantenimiento</button>
+          <button class="btn gris" data-comunicado="🎉 ¡Bienvenidos a LM Produce! Gracias por ser parte de esta comunidad.">🎉 Bienvenida</button>
+          <button class="btn gris" data-comunicado="">🧹 Quitar anuncio</button>
+        </div>
         <h3 style="margin-top:1.2rem">🗓️ Anuncio programado</h3>
         <div class="fila">
           <div><label>Texto programado</label><input type="text" id="ap-texto"></div>
@@ -216,6 +234,26 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
         <div class="acciones"><button class="btn" id="n-enviar">📤 Enviar notificación</button></div>
         <h3 style="margin-top:1.2rem">Enviadas</h3>
         <div id="lista-avisos"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="seccion" id="sec-forms">
+        <h2>📝 Formularios para tus usuarios</h2>
+        <p class="ayuda">Publica un formulario con un clic: les aparece en la página para que lo llenen y las respuestas te llegan aquí.</p>
+        <label>Título del formulario</label>
+        <input type="text" id="fo-titulo" placeholder="Ej.: ¿Qué aplicación quieres que haga?">
+        <div class="fila">
+          <div><label>Pregunta 1</label><input type="text" id="fo-p1" placeholder="Ej.: ¿Qué app te gustaría que creara?"></div>
+          <div><label>Pregunta 2 (opcional)</label><input type="text" id="fo-p2"></div>
+        </div>
+        <label>Pregunta 3 (opcional)</label>
+        <input type="text" id="fo-p3">
+        <div class="acciones">
+          <button class="btn" id="fo-publicar">📣 Publicar formulario</button>
+          <button class="btn gris" id="fo-cerrar">Cerrar el formulario activo</button>
+        </div>
+        <p class="estado" id="fo-estado"></p>
+        <h3>📥 Respuestas recibidas</h3>
+        <div id="fo-respuestas"><p class="ayuda">Cargando…</p></div>
       </section>
 
       <section class="seccion" id="sec-config">
@@ -314,8 +352,65 @@ document.querySelectorAll('#nav button').forEach(function(b){
     if(sec === 'soporte') cargarSoporte();
     if(sec === 'stats') cargarStats();
     if(sec === 'notis') cargarAvisos();
+    if(sec === 'forms') cargarRespuestasAdmin();
     if(sec === 'inicio') cargarTodo();
   });
+});
+
+/* ---------- acciones rápidas y comunicados en 1 clic ---------- */
+document.querySelectorAll('[data-ir]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var destino = document.querySelector('#nav button[data-sec="' + b.getAttribute('data-ir') + '"]');
+    if(destino) destino.click();
+  });
+});
+document.querySelectorAll('[data-comunicado]').forEach(function(b){
+  b.addEventListener('click', function(){ $('an-texto').value = b.getAttribute('data-comunicado'); $('guardar').click(); });
+});
+
+/* ---------- formularios (Master) ---------- */
+function cargarRespuestasAdmin(){
+  var z = $('fo-respuestas'); if(!z) return;
+  db.collection('respuestas').orderBy('fecha', 'desc').limit(30).get().then(function(snap){
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no hay respuestas.</p>'; return; }
+    var h = '';
+    snap.forEach(function(doc){
+      var d = doc.data(); var f = d.fecha ? new Date(d.fecha).toLocaleString('es') : '';
+      h += '<div class="item"><strong>' + esc(d.nombre || d.correo || 'Usuario') + '</strong> <span class="ayuda">' + esc(f) + '</span>';
+      var r = d.respuestas || {};
+      Object.keys(r).forEach(function(k){ h += '<div><span class="ayuda">' + esc(k) + ':</span> ' + esc(r[k] || '—') + '</div>'; });
+      h += '</div>';
+    });
+    z.innerHTML = h;
+  }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar las respuestas.</p>'; });
+}
+$('fo-publicar').addEventListener('click', function(){
+  var est = $('fo-estado');
+  var titulo = $('fo-titulo').value.trim();
+  var ps = [$('fo-p1').value.trim(), $('fo-p2').value.trim(), $('fo-p3').value.trim()].filter(Boolean);
+  if(!titulo || !ps.length){ est.textContent = 'Escribe el título y al menos la pregunta 1.'; est.className = 'estado error'; return; }
+  est.textContent = 'Publicando…'; est.className = 'estado';
+  db.collection('formularios').get().then(function(snap){
+    var ops = [];
+    snap.forEach(function(d){ if(d.data().activo) ops.push(db.collection('formularios').doc(d.id).set({ activo: false }, { merge: true })); });
+    return Promise.all(ops);
+  }).then(function(){
+    return db.collection('formularios').add({ titulo: titulo, preguntas: ps, activo: true, fecha: Date.now() });
+  }).then(function(){
+    est.textContent = '✅ Formulario publicado: ya lo ven tus usuarios en la página.'; est.className = 'estado ok';
+    $('fo-titulo').value = ''; $('fo-p1').value = ''; $('fo-p2').value = ''; $('fo-p3').value = '';
+    registrarActividad('Publicó un formulario: ' + titulo);
+    cargarRespuestasAdmin();
+  }).catch(function(){ est.textContent = 'No se pudo publicar. Revisa tu conexión.'; est.className = 'estado error'; });
+});
+$('fo-cerrar').addEventListener('click', function(){
+  var est = $('fo-estado');
+  db.collection('formularios').get().then(function(snap){
+    var ops = [];
+    snap.forEach(function(d){ if(d.data().activo) ops.push(db.collection('formularios').doc(d.id).set({ activo: false }, { merge: true })); });
+    return Promise.all(ops);
+  }).then(function(){ est.textContent = '✅ Formulario cerrado: ya no se muestra en la página.'; est.className = 'estado ok'; })
+  .catch(function(){ est.textContent = 'No se pudo cerrar.'; est.className = 'estado error'; });
 });
 
 /* ---------- configuración (vía servidor) ---------- */
