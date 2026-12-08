@@ -1074,7 +1074,7 @@ function cargarUsuarios(){
     res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea[doc.id] = d; });
     var bloqueados = {};
     res[2].forEach(function(doc){ bloqueados[doc.id] = doc.data(); });
-    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
+    var duenos = ['luismiguelmartinezcabrera0@gmail.com'];
     var lista = [];
     res[0].forEach(function(doc){ var d = doc.data() || {}; d.__uid = doc.id; lista.push(d); });
     lista.sort(function(a, b){ return (b.ultimoAcceso || 0) - (a.ultimoAcceso || 0); });
@@ -1340,7 +1340,7 @@ $('s-enviar').addEventListener('click', function(){
     cargarFoto(user.uid);
     var cw = $a('campana-wrap'); if(cw) cw.classList.add('visible');
     var mc = $a('abrir-control');
-    if(mc) mc.style.display = (user.email === 'luismiguelmartinezcabrera0@gmail.com' || user.email === 'luismiguel4953@gmail.com' || user.email === 'luos6782@gmail.com') ? '' : 'none';
+    if(mc) mc.style.display = (user.email === 'luismiguelmartinezcabrera0@gmail.com') ? '' : 'none';
     vigilarSesion(user);
   }
 
@@ -1351,7 +1351,7 @@ $('s-enviar').addEventListener('click', function(){
     $a('p-correo').value = u.email || '';
     var desde = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
     $a('p-desde').textContent = desde ? desde.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
+    var duenos = ['luismiguelmartinezcabrera0@gmail.com'];
     $a('p-rol').textContent = duenos.indexOf((u.email || '').toLowerCase()) >= 0 ? '👑 Dueño de LM Produce' : 'Usuario';
     $a('p-foto').value = '';
     $a('p-estado').textContent = '';
@@ -1387,7 +1387,7 @@ $('s-enviar').addEventListener('click', function(){
     for(var i = 0; i < crudo.length; i++) arr[i] = crudo.charCodeAt(i);
     return arr;
   }
-  var CORREOS_DUENO = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
+  var CORREOS_DUENO = ['luismiguelmartinezcabrera0@gmail.com'];
   function suscribirPush(){
     var u = auth.currentUser;
     if(!u || !('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve(false);
