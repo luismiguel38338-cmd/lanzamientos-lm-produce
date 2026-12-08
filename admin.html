@@ -583,11 +583,13 @@ function cargarTodo(){
 function cargarUsuarios(){
   var ze = $('lista-enlinea'), zu = $('lista-usuarios');
   ze.innerHTML = '<p class="ayuda">Cargando…</p>'; zu.innerHTML = '<p class="ayuda">Cargando…</p>';
-  Promise.all([db.collection('usuarios').get(), db.collection('presencia').get(), db.collection('bloqueos').get()]).then(function(res){
+  Promise.all([db.collection('usuarios').get(), db.collection('presencia').get(), db.collection('bloqueos').get(), db.collection('permisos').get()]).then(function(res){
     var enLinea = {};
     res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea[doc.id] = d; });
     var bloqueados = {};
     res[2].forEach(function(doc){ bloqueados[doc.id] = doc.data(); });
+    var permisos = {};
+    res[3].forEach(function(doc){ permisos[doc.id] = doc.data() || {}; });
     var ids = Object.keys(enLinea);
     ze.innerHTML = ids.length ? '' : '<p class="ayuda">Nadie en línea en este momento.</p>';
     ids.forEach(function(uid){ var d = enLinea[uid]; var div = document.createElement('div'); div.className = 'item'; div.innerHTML = '<div class="datos"><b><span class="punto"></span>' + esc(d.nombre || 'Usuario') + '</b><small>' + esc(d.correo || '') + '</small></div>'; ze.appendChild(div); });
@@ -617,6 +619,39 @@ function cargarUsuarios(){
             .catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
         });
         div.appendChild(b);
+        /* controles extra: permiso de descargas y acceso beta por app */
+        var perm = permisos[uid] || {};
+        var appsPerm = perm.apps || [];
+        var ctr = document.createElement('div'); ctr.className = 'acciones'; ctr.style.marginTop = '.45rem';
+        var bDesc = document.createElement('button');
+        bDesc.className = 'btn gris chico';
+        bDesc.textContent = perm.descargas ? '🔓 Descargas: SÍ' : '🔒 Descargas: NO';
+        bDesc.addEventListener('click', function(){
+          bDesc.disabled = true; bDesc.textContent = 'Un momento…';
+          db.collection('permisos').doc(uid).set({ descargas: !perm.descargas, correo: d.correo || '', nombre: d.nombre || '' }, { merge: true })
+            .then(function(){ registrarActividad((!perm.descargas ? 'Permitió descargas a ' : 'Quitó descargas a ') + (d.correo || uid)); cargarUsuarios(); })
+            .catch(function(){ bDesc.disabled = false; bDesc.textContent = 'Reintentar'; });
+        });
+        ctr.appendChild(bDesc);
+        var sel = document.createElement('select');
+        (CFG.aplicaciones || []).forEach(function(a){ var o = document.createElement('option'); o.value = a.repo; o.textContent = a.nombre; sel.appendChild(o); });
+        ctr.appendChild(sel);
+        var bBeta = document.createElement('button');
+        bBeta.className = 'btn gris chico'; bBeta.textContent = '🧪 Dar acceso beta';
+        bBeta.addEventListener('click', function(){
+          var repo = sel.value; if(!repo || appsPerm.indexOf(repo) >= 0) return;
+          bBeta.disabled = true; bBeta.textContent = 'Un momento…';
+          db.collection('permisos').doc(uid).set({ apps: appsPerm.concat([repo]), correo: d.correo || '', nombre: d.nombre || '' }, { merge: true })
+            .then(function(){ registrarActividad('Dio acceso beta de ' + repo + ' a ' + (d.correo || uid)); cargarUsuarios(); })
+            .catch(function(){ bBeta.disabled = false; bBeta.textContent = 'Reintentar'; });
+        });
+        ctr.appendChild(bBeta);
+        div.appendChild(ctr);
+        if(appsPerm.length){
+          var info = document.createElement('small');
+          info.textContent = '🧪 Beta: ' + appsPerm.join(', ');
+          div.appendChild(info);
+        }
       }
       zu.appendChild(div);
     });
