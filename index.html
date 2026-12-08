@@ -295,6 +295,13 @@ body.bloqueado .puerta{display:flex}
 .msg .borrar{background:none;border:none;color:#ff8a80;cursor:pointer;font-size:.8rem;padding:0 .1rem}
 #chat-form{display:flex;gap:.5rem}
 #chat-input{flex:1}
+#chat-escribiendo{min-height:0;margin-bottom:.5rem}
+.ti{display:inline-flex;align-items:center;gap:.5rem;background:#16181d;border:1px solid var(--linea);border-radius:4px 14px 14px 14px;padding:.4rem .65rem;font-size:.82rem;color:var(--suave)}
+.ti .puntos{display:inline-flex;gap:3px}
+.ti .puntos i{width:6px;height:6px;border-radius:50%;background:#9ba0a8;animation:tiSalta 1.1s ease-in-out infinite}
+.ti .puntos i:nth-child(2){animation-delay:.15s}
+.ti .puntos i:nth-child(3){animation-delay:.3s}
+@keyframes tiSalta{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-3px);opacity:1}}
 /* ---------- video de bienvenida ---------- */
 .bv-video{width:min(64vw,250px);aspect-ratio:1;object-fit:cover;border-radius:26px;box-shadow:0 18px 44px rgba(225,6,0,.35);animation:bvEntra .9s cubic-bezier(.2,.8,.25,1) both;background:#000}
 .bv-omitir{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);background:rgba(20,20,20,.75);border:1px solid #3a3a3a;color:#fff;border-radius:999px;padding:.55rem 1.4rem;font-weight:700;cursor:pointer;font-size:.95rem;z-index:3}
@@ -633,6 +640,7 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
     <h3 id="chat-tit">💬 Chat de la comunidad</h3>
     <p class="ayuda">Habla con los demás usuarios de LM Produce. Sé respetuoso: el dueño modera el chat.</p>
     <div id="chat-lista"><p class="ayuda">Cargando mensajes…</p></div>
+    <div id="chat-escribiendo"></div>
     <form id="chat-form">
       <input id="chat-input" type="text" maxlength="500" placeholder="Escribe tu mensaje…" autocomplete="off">
       <button class="btn" type="submit">Enviar</button>
@@ -1554,6 +1562,22 @@ function pintarChat(msgs){
   if(chatPrimera){ chatPrimera = false; chatVistos = msgs.length; }
 }
 window.LM_CHAT_PINTAR = pintarChat;
+/* ---------- burbujita "está escribiendo…" ---------- */
+function pintarEscribiendo(nombres){
+  var z = $('chat-escribiendo'); if(!z) return;
+  if(!nombres.length){ z.innerHTML = ''; return; }
+  var texto = nombres.length === 1 ? nombres[0] + ' está escribiendo' : nombres.slice(0, 2).join(' y ') + ' están escribiendo';
+  z.innerHTML = '<span class="ti"><span class="puntos"><i></i><i></i><i></i></span>' + esc(texto) + '…</span>';
+}
+window.LM_TECLEANDO_PINTAR = pintarEscribiendo;
+var tecleoTimer = null, tecleoActivo = false;
+$('chat-input').addEventListener('input', function(){
+  if(!window.LM_TECLEANDO) return;
+  if(!tecleoActivo){ tecleoActivo = true; window.LM_TECLEANDO(true); }
+  clearTimeout(tecleoTimer);
+  tecleoTimer = setTimeout(function(){ tecleoActivo = false; window.LM_TECLEANDO(false); }, 2600);
+});
+function pararTecleo(){ if(tecleoActivo && window.LM_TECLEANDO) window.LM_TECLEANDO(false); tecleoActivo = false; clearTimeout(tecleoTimer); }
 $('nav-chat').addEventListener('click', function(){
   chatAbierto = true; pintarBadgeChat(0);
   var yo = window.LM_USER;
@@ -1567,7 +1591,7 @@ $('chat-form').addEventListener('submit', function(e){
   var inp = $('chat-input'); var txt = inp.value.trim(); if(!txt) return;
   var est = $('chat-estado'); est.textContent = ''; est.className = 'estado';
   if(!window.LM_CHAT_ENVIAR){ est.textContent = 'Inicia sesión para escribir en el chat.'; est.className = 'estado error'; return; }
-  window.LM_CHAT_ENVIAR(txt).then(function(){ inp.value = ''; })
+  window.LM_CHAT_ENVIAR(txt).then(function(){ inp.value = ''; pararTecleo(); })
     .catch(function(){ est.textContent = 'No se pudo enviar. Inténtalo de nuevo.'; est.className = 'estado error'; });
 });
 $('chat-vaciar').addEventListener('click', function(){
@@ -1743,7 +1767,7 @@ $('s-enviar').addEventListener('click', function(){
     saludarBienvenida(user);
     estadoEntrada = 'dentro';
     quizaEntrar();
-    if(window.LM_CHAT_PINTAR && !window.__chatOn){ window.__chatOn = true; window.LM_CHAT_ESCUCHAR(window.LM_CHAT_PINTAR); }
+    if(window.LM_CHAT_PINTAR && !window.__chatOn){ window.__chatOn = true; window.LM_CHAT_ESCUCHAR(window.LM_CHAT_PINTAR); if(window.LM_TECLEANDO_ESCUCHAR && window.LM_TECLEANDO_PINTAR) window.LM_TECLEANDO_ESCUCHAR(window.LM_TECLEANDO_PINTAR); }
     if(window.LM_CARGAR_FORMULARIO) window.LM_CARGAR_FORMULARIO();
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
@@ -1858,6 +1882,20 @@ $('s-enviar').addEventListener('click', function(){
     });
   };
   window.LM_CHAT_BORRAR = function(id){ return db.collection('chat').doc(id).delete(); };
+  /* ---------- "está escribiendo…" del chat ---------- */
+  window.LM_TECLEANDO = function(activo){
+    var u = auth.currentUser; if(!u) return;
+    var ref = db.collection('escribiendo').doc(u.uid);
+    if(activo) ref.set({ nombre: u.displayName || (u.email || 'Usuario'), fecha: Date.now() }, { merge: true }).catch(function(){});
+    else ref.delete().catch(function(){});
+  };
+  window.LM_TECLEANDO_ESCUCHAR = function(cb){
+    return db.collection('escribiendo').onSnapshot(function(snap){
+      var ahora = Date.now(), lista = [];
+      snap.forEach(function(d){ var x = d.data(); if(d.id !== (auth.currentUser || {}).uid && x && x.fecha && (ahora - x.fecha) < 6000) lista.push(x.nombre || 'Alguien'); });
+      cb(lista);
+    }, function(){});
+  };
   window.LM_CHAT_VACIAR = function(){
     return db.collection('chat').get().then(function(snap){ var ps = []; snap.forEach(function(d){ ps.push(d.ref.delete()); }); return Promise.all(ps); });
   };
