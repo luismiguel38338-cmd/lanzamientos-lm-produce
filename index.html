@@ -253,6 +253,18 @@ body.bloqueado .puerta{display:flex}
   .btn-soporte{bottom:8.7rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.campana-wrap{display:none;position:relative}
+.campana-wrap.visible{display:inline-flex}
+#campana-badge{display:none;position:absolute;top:-4px;right:-4px;background:var(--rojo);color:#fff;font-size:.62rem;font-weight:800;min-width:17px;height:17px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;z-index:2}
+#campana-badge.visible{display:inline-flex}
+.notis{position:fixed;top:64px;right:1rem;width:min(330px,calc(100vw - 2rem));background:#101010;border:1px solid #2c2c2c;border-radius:14px;box-shadow:var(--sombra);padding:.9rem;z-index:95;display:none;max-height:70vh;overflow:auto}
+.notis.abierto{display:block}
+.notis h4{font-family:'Archivo';margin-bottom:.4rem;font-size:.95rem}
+.n-item{padding:.55rem .2rem;border-top:1px solid #222;font-size:.86rem;line-height:1.35}
+.n-item small{display:block;color:var(--muted);margin-top:.1rem}
+.perfil-datos{margin:.4rem 0 .2rem}
+body.bloqueado .notis{display:none!important}
 </style>
 </head>
 <body class="bloqueado">
@@ -1094,7 +1106,10 @@ $('s-enviar').addEventListener('click', function(){
             mostrarVerifica('Cuenta creada. Revisa tu correo y toca el enlace de verificación.');
           });
         })
-        .catch(function(err){ cargando(false); estado(errorAmable(err.code)); });
+        .catch(function(err){ cargando(false);
+          if(err.code === 'auth/email-already-in-use'){ pestana('entrar'); estado('Ese correo ya tiene una cuenta. Ya te pasé a Iniciar sesión: escribe tu contraseña y toca Entrar.'); }
+          else { estado(errorAmable(err.code)); }
+        });
     } else {
       cargando(true, 'Verificando tu correo y contraseña…');
       auth.signInWithEmailAndPassword(correo, clave)
