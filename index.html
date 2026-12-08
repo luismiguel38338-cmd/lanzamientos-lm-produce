@@ -311,14 +311,30 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 #sin-servicio h1 span{color:var(--rojo)}
 #sin-servicio p{color:var(--muted);font-size:.98rem}
 #sin-servicio .btn{margin-top:1.3rem}
-/* ---------- pantalla de bienvenida ---------- */
-#bienvenida{position:fixed;inset:0;z-index:160;background:radial-gradient(120% 90% at 50% 0%,#20060a 0%,#050505 60%);display:none;align-items:center;justify-content:center;padding:1.2rem}
+/* ---------- pantalla de bienvenida (animada rojo/negro/blanco) ---------- */
+#bienvenida{position:fixed;inset:0;z-index:160;background:linear-gradient(130deg,#0a0a0a 15%,#3d0205 42%,#e10600 72%,#0a0a0a 100%);background-size:280% 280%;animation:bienvFondo 7s ease infinite;display:none;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden}
+@keyframes bienvFondo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 #bienvenida.visible{display:flex}
-#bienvenida .caja{text-align:center;max-width:430px;animation:bienvSube .5s ease}
+#bienvenida .orb{position:absolute;border-radius:50%;opacity:.45;animation:flota 6s ease-in-out infinite;pointer-events:none}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+#bienvenida .caja{text-align:center;max-width:430px;animation:bienvSube .5s ease;position:relative;z-index:2}
 @keyframes bienvSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#bienvenida .logo{font-size:1rem;letter-spacing:.35em;color:var(--rojo);font-weight:800}
+#bienvenida .logo{font-size:1.05rem;letter-spacing:.35em;color:#fff;font-weight:800;animation:brilloLogo 2.4s ease-in-out infinite}
+@keyframes brilloLogo{0%,100%{opacity:.8}50%{opacity:1;text-shadow:0 0 24px rgba(255,255,255,.8)}}
 #bienvenida h1{font-size:2rem;margin:.7rem 0 .3rem;color:#fff}
-#bienvenida p{color:var(--muted)}
+#bienvenida p{color:#f3f3f3}
+#bienv-entrar{animation:late 1.6s ease-in-out infinite;font-size:1.05rem;padding:.85rem 2.2rem}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.barras{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:34px;margin:1.1rem 0 .4rem}
+.barras i{width:7px;border-radius:4px;background:linear-gradient(180deg,#fff,#e10600);animation:barra 1s ease-in-out infinite}
+.barras i:nth-child(1){height:40%;animation-delay:0s}.barras i:nth-child(2){height:75%;animation-delay:.12s}.barras i:nth-child(3){height:100%;animation-delay:.24s}.barras i:nth-child(4){height:60%;animation-delay:.36s}.barras i:nth-child(5){height:85%;animation-delay:.48s}.barras i:nth-child(6){height:50%;animation-delay:.6s}.barras i:nth-child(7){height:70%;animation-delay:.72s}
+@keyframes barra{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.m-grupo{padding:.85rem .4rem .25rem;font-size:.7rem;letter-spacing:.18em;color:var(--gris2);text-transform:uppercase}
+.chip-color{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.chip-color.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.usu-controles{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.beta-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--panel2);border:1px solid var(--linea);border-radius:999px;padding:.15rem .55rem;font-size:.78rem;margin:.15rem .2rem 0 0}
+.beta-chip button{background:none;border:none;color:#ff8a80;cursor:pointer;font-size:.85rem;padding:0}
 </style>
 </head>
 <body class="bloqueado">
@@ -335,8 +351,13 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 </div>
 <!-- BIENVENIDA: se muestra al entrar, una vez por sesión -->
 <div id="bienvenida">
+  <span class="orb" style="width:120px;height:120px;background:#ffffff;top:8%;left:6%"></span>
+  <span class="orb" style="width:70px;height:70px;background:#e10600;bottom:14%;right:10%;animation-delay:1.2s"></span>
+  <span class="orb" style="width:46px;height:46px;background:#ffffff;bottom:22%;left:14%;animation-delay:2s;opacity:.3"></span>
+  <span class="orb" style="width:90px;height:90px;background:#000000;top:16%;right:16%;animation-delay:.6s;opacity:.35"></span>
   <div class="caja">
     <div class="logo">LM PRODUCE</div>
+    <div class="barras"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1 id="bienv-titulo">¡Bienvenido!</h1>
     <p>Estás en la página oficial de lanzamientos de LM Produce: aplicaciones, novedades y descargas.</p>
     <button class="btn" id="bienv-entrar">Entrar →</button>
@@ -532,21 +553,50 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
     <button class="menu-x" id="cerrar-menu" title="Cerrar el menú">✕</button>
   </div>
   <nav class="menu-lista">
+    <div class="m-grupo">Mi cuenta</div>
     <button class="m-item" id="campana">🔔 Notificaciones <span id="campana-badge"></span></button>
     <button class="m-item" id="mi-perfil" style="display:none">👤 Mi perfil</button>
+    <button class="m-item" id="menu-config">⚙️ Configuración</button>
     <button class="m-item" id="abrir-soporte">💬 Soporte</button>
-    <button class="m-item" id="abrir-control">🔒 Control del dueño</button>
+    <div class="m-grupo">Contenido</div>
     <a class="m-item" href="#lanzamiento">⏳ Lanzamiento y conteo</a>
     <a class="m-item" href="#disponibles">✅ Ya disponibles</a>
     <a class="m-item" href="#apps">📱 Todas las aplicaciones</a>
+    <div class="m-grupo">Comunidad</div>
     <button class="m-item" id="menu-compartir">📤 Compartir</button>
     <a class="m-item" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener">🐙 GitHub oficial</a>
+    <div class="m-grupo">Dueño</div>
+    <button class="m-item" id="abrir-control">🔒 Control del dueño</button>
     <button class="m-item m-salir" id="salir-sesion" style="display:none">🚪 Cerrar sesión</button>
   </nav>
   <div class="menu-pie">LM Produce · Santo Domingo, República Dominicana</div>
 </aside>
 
 <div class="notis" id="notis"><h4>🔔 Notificaciones</h4><div id="notis-lista"></div></div>
+
+<!-- Configuración del usuario -->
+<div class="modal" id="modal-config">
+  <div class="hoja">
+    <h3>⚙️ Configuración</h3>
+    <h4>🎨 Color de tu página</h4>
+    <p class="ayuda">Elige el color principal de la página. Se guarda en tu cuenta y solo cambia tu vista.</p>
+    <div id="cfg-colores" style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="chip-color" data-color="#e10600|#ff2b1f" style="background:#e10600" title="Rojo LM"></button>
+      <button class="chip-color" data-color="#1e88e5|#42a5f5" style="background:#1e88e5" title="Azul"></button>
+      <button class="chip-color" data-color="#16a34a|#4ade80" style="background:#16a34a" title="Verde"></button>
+      <button class="chip-color" data-color="#7c3aed|#a78bfa" style="background:#7c3aed" title="Morado"></button>
+      <button class="chip-color" data-color="#d97706|#fbbf24" style="background:#d97706" title="Dorado"></button>
+      <button class="chip-color" data-color="#db2777|#f472b6" style="background:#db2777" title="Rosado"></button>
+      <button class="chip-color" data-color="#0891b2|#22d3ee" style="background:#0891b2" title="Celeste"></button>
+    </div>
+    <p class="estado" id="cfg-estado"></p>
+    <h4>🔔 Notificaciones</h4>
+    <div class="acciones-panel"><button class="btn gris" id="cfg-notis">🔔 Activar notificaciones en este teléfono</button></div>
+    <h4>🔑 Mi cuenta</h4>
+    <div class="acciones-panel"><button class="btn gris" id="cfg-clave">🔑 Cambiar mi contraseña</button></div>
+    <div class="acciones-panel"><button class="btn gris" data-cerrar-config>Cerrar</button></div>
+  </div>
+</div>
 
 <!-- Soporte: dudas de los usuarios -->
 <div class="modal" id="modal-soporte">
@@ -673,6 +723,9 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
     <div class="tab-pag" id="tab-usuarios">
       <h4>👥 Usuarios de la página</h4>
       <p class="ayuda">Aquí ves quién está en tu página en tiempo real y a todos los registrados. Si bloqueas a alguien, sale de la página al momento y no puede volver a entrar hasta que lo readmitas. Solo tú, el dueño, ves esto.</p>
+      <label for="aviso-directo">📩 Mensaje directo para un usuario (escríbelo y luego toca «📩 Avisar» en ese usuario)</label>
+      <input type="text" id="aviso-directo" placeholder="Ej.: ¡Fuiste elegido para probar la nueva aplicación!">
+      <p class="ayuda">Con los botones de cada usuario también le das permiso de descargas o acceso anticipado (beta) a una aplicación, aunque las descargas estén bloqueadas para los demás.</p>
       <h4>🟢 En línea ahora</h4>
       <div id="lista-enlinea"><p class="ayuda">Cargando…</p></div>
       <h4>👥 Todos los usuarios</h4>
@@ -738,13 +791,21 @@ var NOMBRES_REPO = { 'retumbero-rd': 'Retumbón RD', 'cablelink-rd': 'CableLink 
 /* ---------- bloqueo de descargas y repositorios (orden del dueño) ---------- */
 var BLOQUEO_DESCARGAS = false;
 function esDuenoPagina(){ var u = window.LM_USER; return !!(u && u.email === 'luismiguelmartinezcabrera0@gmail.com'); }
-function descargasBloqueadas(){ return BLOQUEO_DESCARGAS && !esDuenoPagina(); }
+function descargasBloqueadas(){ return BLOQUEO_DESCARGAS && !esDuenoPagina() && !(window.LM_PERMISOS && window.LM_PERMISOS.descargas); }
+function repoDeEnlace(a){ var m = (a.getAttribute('href') || '').match(/github\.com\/luismiguel38338-cmd\/([^/?#]+)/); return m ? m[1] : null; }
+function enlacePermitido(a){
+  if(!BLOQUEO_DESCARGAS || esDuenoPagina()) return true;
+  var p = window.LM_PERMISOS;
+  if(p && p.descargas) return true;
+  var r = repoDeEnlace(a);
+  return !!(p && r && (p.apps || []).indexOf(r) >= 0);
+}
 function refrescarBloqueo(){ document.body.classList.toggle('sin-descargas', descargasBloqueadas()); }
 window.LM_REFRESCAR_BLOQUEO = refrescarBloqueo;
 document.addEventListener('click', function(e){
-  if(!descargasBloqueadas()) return;
+  if(!BLOQUEO_DESCARGAS || esDuenoPagina()) return;
   var a = e.target && e.target.closest ? e.target.closest('a[href*="github.com"]') : null;
-  if(a){ e.preventDefault(); e.stopPropagation(); alert('🔒 Por el momento las descargas y el acceso a los repositorios están desactivados en esta página. Solo el dueño puede autorizarlos.'); }
+  if(a && !enlacePermitido(a)){ e.preventDefault(); e.stopPropagation(); alert(window.LM_PERMISOS && ((window.LM_PERMISOS.apps || []).length) ? '🔒 Esa aplicación no está entre las que el dueño te autorizó. Las demás tuyas sí están abiertas.' : '🔒 Por el momento las descargas y el acceso a los repositorios están desactivados en esta página. Solo el dueño puede autorizarlos.'); }
 }, true);
 
 var $ = function(id){ return document.getElementById(id); };
@@ -1072,6 +1133,63 @@ document.querySelectorAll('[data-tab]').forEach(function(b){
   });
 });
 
+/* ---------- configuración del usuario: color de la página ---------- */
+function aplicarColor(par){
+  if(!par) return;
+  var p = String(par).split('|');
+  document.documentElement.style.setProperty('--rojo', p[0]);
+  if(p[1]) document.documentElement.style.setProperty('--rojo2', p[1]);
+  document.querySelectorAll('.chip-color').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-color') === par); });
+}
+window.LM_APLICAR_COLOR = function(par){ aplicarColor(par); try { localStorage.setItem('lm_color', par); } catch(e){} };
+(function(){ try { var c = localStorage.getItem('lm_color'); if(c) aplicarColor(c); } catch(e){} })();
+var btnMenuConfig = $('menu-config');
+if(btnMenuConfig) btnMenuConfig.addEventListener('click', function(){ cerrarMenu(); abrir('modal-config'); });
+document.querySelectorAll('[data-cerrar-config]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-config'); }); });
+document.querySelectorAll('.chip-color').forEach(function(c){
+  c.addEventListener('click', function(){
+    var v = c.getAttribute('data-color');
+    window.LM_APLICAR_COLOR(v);
+    if(window.LM_GUARDAR_COLOR) window.LM_GUARDAR_COLOR(v);
+    var est = $('cfg-estado'); est.textContent = '✅ Color guardado: así se verá tu página en todos tus dispositivos.'; est.className = 'estado ok';
+  });
+});
+var btnCfgNotis = $('cfg-notis');
+if(btnCfgNotis) btnCfgNotis.addEventListener('click', function(){
+  var est = $('cfg-estado');
+  if(!window.LM_ACTIVAR_PUSH){ est.textContent = 'Entra con tu cuenta para activar las notificaciones.'; est.className = 'estado error'; return; }
+  window.LM_ACTIVAR_PUSH().then(function(ok){
+    est.textContent = ok ? '✅ Notificaciones activadas en este teléfono.' : 'No se activaron. Revisa el permiso de notificaciones de tu navegador.';
+    est.className = 'estado ' + (ok ? 'ok' : 'error');
+  });
+});
+var btnCfgClave = $('cfg-clave');
+if(btnCfgClave) btnCfgClave.addEventListener('click', function(){
+  var est = $('cfg-estado');
+  if(!window.LM_CAMBIAR_CLAVE){ est.textContent = 'Entra con tu cuenta primero.'; est.className = 'estado error'; return; }
+  window.LM_CAMBIAR_CLAVE().then(function(){ est.textContent = '✅ Te envié un correo para cambiar tu contraseña.'; est.className = 'estado ok'; })
+  .catch(function(){ est.textContent = 'No se pudo enviar el correo. Inténtalo de nuevo.'; est.className = 'estado error'; });
+});
+
+/* ---------- aviso directo del dueño a un usuario ---------- */
+function enviarAvisoDirecto(uid, nombre){
+  var inp = $('aviso-directo');
+  var texto = inp ? inp.value.trim() : '';
+  if(!texto) texto = 'Tienes un mensaje del dueño de LM Produce. ¡Gracias por ser parte de la página!';
+  var titulo = '📩 Mensaje de LM Produce';
+  if(!window.LM_AVISO_DIRECTO) return Promise.reject(new Error('sin sesion'));
+  return window.LM_AVISO_DIRECTO(uid, titulo, texto).then(function(){
+    if(window.LM_PUSH_DE && window.LM_USER){
+      return window.LM_PUSH_DE(uid).then(function(doc){
+        if(!doc.exists) return;
+        return window.LM_USER.getIdToken().then(function(t){
+          return fetch('/api/admin/push', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [doc.data()], titulo: titulo, texto: texto }) });
+        });
+      }).catch(function(){});
+    }
+  });
+}
+
 /* ---------- comunicados en 1 clic ---------- */
 document.querySelectorAll('[data-comunicado]').forEach(function(b){
   b.addEventListener('click', function(){ $('f-anuncio').value = b.getAttribute('data-comunicado'); $('guardar').click(); });
@@ -1229,7 +1347,9 @@ function cargarUsuarios(){
   var ze = $('lista-enlinea'), zu = $('lista-usuarios'); if(!ze || !zu) return;
   if(!window.LM_USUARIOS){ ze.innerHTML = '<p class="ayuda">Inicia sesión con tu cuenta de dueño para ver los usuarios.</p>'; zu.innerHTML = ''; return; }
   ze.innerHTML = '<p class="ayuda">Cargando…</p>'; zu.innerHTML = '<p class="ayuda">Cargando…</p>';
-  Promise.all([window.LM_USUARIOS(), window.LM_PRESENCIA(), window.LM_BLOQUEOS()]).then(function(res){
+  Promise.all([window.LM_USUARIOS(), window.LM_PRESENCIA(), window.LM_BLOQUEOS(), window.LM_PERMISOS_TODOS ? window.LM_PERMISOS_TODOS() : Promise.resolve(null)]).then(function(res){
+    var permisos = {};
+    if(res[3]) res[3].forEach(function(doc){ permisos[doc.id] = doc.data() || {}; });
     var enLinea = {};
     res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea[doc.id] = d; });
     var bloqueados = {};
@@ -1272,6 +1392,55 @@ function cargarUsuarios(){
           op.then(cargarUsuarios).catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
         });
         div.appendChild(b);
+        /* controles extra del dueño: descargas, beta y aviso directo */
+        var perm = permisos[uid] || {};
+        var appsPerm = perm.apps || [];
+        var ctr = document.createElement('div'); ctr.className = 'usu-controles';
+        var bDesc = document.createElement('button');
+        bDesc.className = 'btn gris chico';
+        bDesc.textContent = perm.descargas ? '🔓 Descargas: SÍ' : '🔒 Descargas: NO';
+        bDesc.addEventListener('click', function(){
+          bDesc.disabled = true; bDesc.textContent = 'Un momento…';
+          window.LM_PERMISO_GUARDAR(uid, { descargas: !perm.descargas, correo: d.correo || '', nombre: d.nombre || '' }).then(cargarUsuarios).catch(function(){ bDesc.disabled = false; bDesc.textContent = 'Reintentar'; });
+        });
+        ctr.appendChild(bDesc);
+        var bAvisar = document.createElement('button');
+        bAvisar.className = 'btn gris chico'; bAvisar.textContent = '📩 Avisar';
+        bAvisar.addEventListener('click', function(){
+          bAvisar.disabled = true; bAvisar.textContent = 'Enviando…';
+          enviarAvisoDirecto(uid, d.nombre || '').then(function(){ bAvisar.textContent = '✅ Avisado'; setTimeout(cargarUsuarios, 1200); })
+          .catch(function(){ bAvisar.disabled = false; bAvisar.textContent = 'Reintentar'; });
+        });
+        ctr.appendChild(bAvisar);
+        var sel = document.createElement('select');
+        var appsDisp = (CFG.aplicaciones || []).map(function(a){ return { repo: a.repo, nombre: a.nombre }; });
+        if(CFG.destacado && CFG.destacado.repo && !appsDisp.some(function(a){ return a.repo === CFG.destacado.repo; })) appsDisp.push({ repo: CFG.destacado.repo, nombre: CFG.destacado.app || CFG.destacado.repo });
+        appsDisp.forEach(function(a){ var o = document.createElement('option'); o.value = a.repo; o.textContent = a.nombre; sel.appendChild(o); });
+        ctr.appendChild(sel);
+        var bBeta = document.createElement('button');
+        bBeta.className = 'btn gris chico'; bBeta.textContent = '🧪 Dar acceso beta';
+        bBeta.addEventListener('click', function(){
+          var repo = sel.value; if(!repo) return;
+          if(appsPerm.indexOf(repo) >= 0){ bBeta.textContent = 'Ya lo tiene'; return; }
+          bBeta.disabled = true; bBeta.textContent = 'Un momento…';
+          window.LM_PERMISO_GUARDAR(uid, { apps: appsPerm.concat([repo]), correo: d.correo || '', nombre: d.nombre || '' }).then(cargarUsuarios).catch(function(){ bBeta.disabled = false; bBeta.textContent = 'Reintentar'; });
+        });
+        ctr.appendChild(bBeta);
+        div.appendChild(ctr);
+        if(appsPerm.length){
+          var chips = document.createElement('div');
+          appsPerm.forEach(function(repo){
+            var chip = document.createElement('span'); chip.className = 'beta-chip';
+            chip.innerHTML = '🧪 ' + esc(repo) + ' ';
+            var x = document.createElement('button'); x.textContent = '✕'; x.title = 'Quitar acceso';
+            x.addEventListener('click', function(){
+              var nueva = appsPerm.filter(function(r){ return r !== repo; });
+              window.LM_PERMISO_GUARDAR(uid, { apps: nueva }).then(cargarUsuarios);
+            });
+            chip.appendChild(x); chips.appendChild(chip);
+          });
+          div.appendChild(chips);
+        }
       }
       zu.appendChild(div);
     });
@@ -1495,7 +1664,9 @@ $('s-enviar').addEventListener('click', function(){
   function desbloquear(user){
     document.body.classList.remove('bloqueado');
     if(window.LM_REFRESCAR_BLOQUEO) window.LM_REFRESCAR_BLOQUEO();
-    mostrarBienvenida(user);
+    saludarBienvenida(user);
+    estadoEntrada = 'dentro';
+    if(entrarPendiente){ entrarPendiente = false; $a('bienvenida').classList.remove('visible'); }
     if(window.LM_CARGAR_FORMULARIO) window.LM_CARGAR_FORMULARIO();
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
@@ -1575,6 +1746,19 @@ $('s-enviar').addEventListener('click', function(){
       return guardar.then(function(){ return true; });
     }).catch(function(){ return false; });
   }
+  window.LM_ACTIVAR_PUSH = function(){
+    if(!('Notification' in window)) return Promise.resolve(false);
+    return Notification.requestPermission().then(function(p){
+      if(p !== 'granted') return false;
+      return suscribirPush();
+    });
+  };
+  window.LM_GUARDAR_COLOR = function(v){ var u = auth.currentUser; if(u) db.collection('usuarios').doc(u.uid).set({ color: v }, { merge: true }).catch(function(){}); };
+  window.LM_CAMBIAR_CLAVE = function(){ var u = auth.currentUser; if(!u) return Promise.reject(new Error('sin sesion')); return auth.sendPasswordResetEmail(u.email); };
+  window.LM_PERMISOS_TODOS = function(){ return db.collection('permisos').get(); };
+  window.LM_PERMISO_GUARDAR = function(uid, datos){ return db.collection('permisos').doc(uid).set(datos, { merge: true }); };
+  window.LM_PUSH_DE = function(uid){ return db.collection('pushSubs').doc(uid).get(); };
+  window.LM_AVISO_DIRECTO = function(uid, titulo, texto){ return db.collection('avisos').add({ tipo: 'directo', destino: uid, titulo: titulo, texto: texto, fecha: Date.now() }); };
   window.LM_NOTIFICAR_DUENO = function(titulo, texto){
     var u = auth.currentUser; if(!u) return;
     db.collection('pushDueno').get().then(function(snap){
@@ -1611,11 +1795,13 @@ $('s-enviar').addEventListener('click', function(){
     }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar tus mensajes.</p>'; });
   };
   function cargarAvisos(){
-    var ICONOS = { general: '📣', actualizacion: '🔔', lanzamiento: '🚀', mantenimiento: '🛠️', importante: '⚠️' };
+    var ICONOS = { general: '📣', actualizacion: '🔔', lanzamiento: '🚀', mantenimiento: '🛠️', importante: '⚠️', directo: '📩' };
+    var miUid = auth.currentUser ? auth.currentUser.uid : '';
     db.collection('avisos').orderBy('fecha', 'desc').limit(10).get().then(function(snap){
       var arr = [];
       snap.forEach(function(doc){
         var d = doc.data();
+        if(d.destino && d.destino !== miUid) return;
         arr.push({ id: 'aviso-' + doc.id, txt: (ICONOS[d.tipo] || '📣') + ' ' + (d.titulo || d.texto || ''), det: d.texto && d.titulo ? d.texto : 'Aviso de LM Produce' });
       });
       window.LM_AVISOS = arr;
@@ -1628,8 +1814,13 @@ $('s-enviar').addEventListener('click', function(){
     var datos = { nombre: user.displayName || (user.email || '').split('@')[0], correo: user.email || '', ultimoAcceso: Date.now() };
     db.collection('usuarios').doc(user.uid).get().then(function(doc){
       if(!doc.exists){ var con = Object.assign({}, datos); con.creado = Date.now(); return db.collection('usuarios').doc(user.uid).set(con, { merge: true }).then(function(){ if(user.email !== 'luismiguelmartinezcabrera0@gmail.com' && window.LM_NOTIFICAR_DUENO) window.LM_NOTIFICAR_DUENO('👤 Nuevo usuario en tu página', datos.nombre + ' (' + (user.email || '') + ') se acaba de unir a LM Produce.'); }); }
+      if(doc.data().color && window.LM_APLICAR_COLOR) window.LM_APLICAR_COLOR(doc.data().color);
       return db.collection('usuarios').doc(user.uid).set(datos, { merge: true });
     }).catch(function(){});
+    db.collection('permisos').doc(user.uid).onSnapshot(function(doc){
+      window.LM_PERMISOS = doc.exists ? doc.data() : null;
+      if(window.LM_REFRESCAR_BLOQUEO) window.LM_REFRESCAR_BLOQUEO();
+    }, function(){});
     db.collection('estadisticas').doc(diaHoy()).set({ visitas: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
     cargarAvisos();
     suscribirPush();
@@ -1639,15 +1830,17 @@ $('s-enviar').addEventListener('click', function(){
     latido = setInterval(pulso, 30000);
     vigilarBloqueo(user);
   }
-  /* ---------- bienvenida (una vez por sesión) ---------- */
-  function mostrarBienvenida(user){
-    try { if(sessionStorage.getItem('lm_bienvenida')) return; sessionStorage.setItem('lm_bienvenida', '1'); } catch(e){}
-    var b = $a('bienvenida'); if(!b) return;
+  /* ---------- bienvenida: aparece primero; solo se entra con el botón ---------- */
+  var estadoEntrada = 'esperando', entrarPendiente = false;
+  function saludarBienvenida(user){
     var nombre = (user.displayName || (user.email || '').split('@')[0] || '').trim();
     var t = $a('bienv-titulo'); if(t && nombre) t.textContent = '¡Bienvenido, ' + nombre.split(' ')[0] + '!';
-    b.classList.add('visible');
-    setTimeout(function(){ b.classList.remove('visible'); }, 5000);
   }
+  function intentarEntrar(){
+    if(estadoEntrada === 'esperando'){ entrarPendiente = true; var b = $a('bienv-entrar'); if(b) b.textContent = 'Cargando…'; return; }
+    $a('bienvenida').classList.remove('visible');
+  }
+  $a('bienvenida').classList.add('visible');
   /* ---------- SIN SERVICIO: acceso retirado ---------- */
   var dejarDeVigilarSS = null;
   function mostrarSinServicio(){
@@ -1745,7 +1938,7 @@ $('s-enviar').addEventListener('click', function(){
   });
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
   $a('ss-salir').addEventListener('click', function(){ auth.signOut(); });
-  $a('bienv-entrar').addEventListener('click', function(){ $a('bienvenida').classList.remove('visible'); });
+  $a('bienv-entrar').addEventListener('click', intentarEntrar);
 
   auth.onAuthStateChanged(function(user){
     window.LM_USER = user || null;
@@ -1756,7 +1949,7 @@ $('s-enviar').addEventListener('click', function(){
       }).catch(function(){ desbloquear(user); });
     }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
+    else { estadoEntrada = 'fuera'; if(entrarPendiente){ entrarPendiente = false; $a('bienvenida').classList.remove('visible'); } cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
   });
 })();
 </script>
