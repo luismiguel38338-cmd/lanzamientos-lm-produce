@@ -300,6 +300,8 @@ body.bloqueado .zona-perfil{display:none!important}
 #campana-badge{position:static;margin-left:auto;background:var(--rojo);min-width:22px;height:22px;font-size:.7rem}
 .menu-pie{margin-top:auto;padding:.9rem 1rem;color:var(--muted);font-size:.74rem;border-top:1px solid #1d1d1d;text-align:center}
 body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
+/* bloqueo temporal de descargas y repositorios (orden del dueño) */
+body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
 /* ---------- pantalla SIN SERVICIO (usuario bloqueado) ---------- */
 #sin-servicio{position:fixed;inset:0;z-index:400;background:radial-gradient(120% 90% at 50% 0%,#1a0505 0%,#050505 55%);display:none;align-items:center;justify-content:center;padding:1.2rem}
 #sin-servicio.visible{display:flex}
@@ -675,6 +677,18 @@ var DEFECTO = {
 var CFG = JSON.parse(JSON.stringify(DEFECTO));
 var NOMBRES_REPO = { 'retumbero-rd': 'Retumbón RD', 'cablelink-rd': 'CableLink RD', 'App': 'Stickers con Audio', 'Car-audio-': 'Car Audio DSP Pro' };
 
+/* ---------- bloqueo de descargas y repositorios (orden del dueño) ---------- */
+var BLOQUEO_DESCARGAS = false;
+function esDuenoPagina(){ var u = window.LM_USER; return !!(u && u.email === 'luismiguelmartinezcabrera0@gmail.com'); }
+function descargasBloqueadas(){ return BLOQUEO_DESCARGAS && !esDuenoPagina(); }
+function refrescarBloqueo(){ document.body.classList.toggle('sin-descargas', descargasBloqueadas()); }
+window.LM_REFRESCAR_BLOQUEO = refrescarBloqueo;
+document.addEventListener('click', function(e){
+  if(!descargasBloqueadas()) return;
+  var a = e.target && e.target.closest ? e.target.closest('a[href*="github.com"]') : null;
+  if(a){ e.preventDefault(); e.stopPropagation(); alert('🔒 Por el momento las descargas y el acceso a los repositorios están desactivados en esta página. Solo el dueño puede autorizarlos.'); }
+}, true);
+
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fechaLarga(iso){
@@ -721,6 +735,8 @@ function pintarAplicaciones(){
 /* ---------- render público ---------- */
 var destinoTs = 0;
 function aplicarConfig(){
+  BLOQUEO_DESCARGAS = !!(CFG && CFG.bloqueoDescargas);
+  refrescarBloqueo();
   // anuncio (el programado manda mientras está dentro de su ventana)
   var an = document.getElementById('anuncio');
   var textoAnuncio = (CFG.anuncio || '').trim();
@@ -1334,6 +1350,7 @@ $('s-enviar').addEventListener('click', function(){
   }
   function desbloquear(user){
     document.body.classList.remove('bloqueado');
+    if(window.LM_REFRESCAR_BLOQUEO) window.LM_REFRESCAR_BLOQUEO();
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
     pintarUsuario(user);
