@@ -53,6 +53,21 @@ button{font-family:inherit;cursor:pointer}
 .btn.fantasma:hover{border-color:var(--rojo)}
 .btn-github{margin-left:.4rem;padding:.55rem 1.05rem;font-size:.88rem}
 .btn.chico{padding:.55rem 1rem;font-size:.86rem}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:brillo 3.2s ease-in-out infinite}
+@keyframes brillo{0%,55%{left:-80%}85%,100%{left:130%}}
+.btn:active{transform:scale(.96)}
+.hero-ctas .btn:first-child{animation:latidoBtn 2.2s infinite}
+@keyframes latidoBtn{0%,100%{box-shadow:0 10px 26px rgba(225,6,0,.35)}50%{box-shadow:0 10px 34px rgba(225,6,0,.65)}}
+.enlace{transition:.25s}
+.enlace:hover{color:var(--rojo2);letter-spacing:.02em}
+.btn-control,.btn-soporte{transition:.25s}
+.btn-soporte{position:fixed;right:1rem;bottom:4.3rem;z-index:80;background:var(--rojo);color:#fff;border:1px solid var(--rojo);border-radius:999px;padding:.65rem 1.1rem;font-weight:700;box-shadow:0 10px 26px rgba(225,6,0,.4)}
+.btn-soporte:hover{transform:translateY(-2px)}
+.btn-soporte:active,.btn-control:active{transform:scale(.96)}
+.novedades{display:none;background:#fff;color:#000;text-align:center;font-weight:700;padding:.6rem 1rem;font-size:.93rem}
+.novedades.visible{display:block}
+.novedades button{background:#000;color:#fff;border:none;border-radius:999px;padding:.2rem .8rem;margin-left:.6rem;font-weight:700}
 
 .anuncio{display:none;background:linear-gradient(90deg,#2b0503,var(--rojo),#2b0503);color:#fff;text-align:center;font-weight:700;padding:.6rem 1rem;font-size:.95rem}
 .anuncio.visible{display:block}
@@ -159,6 +174,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   .barra-movil .bm-txt span{color:var(--rojo2);font-weight:700}
   .barra-movil .btn{margin-left:auto;padding:.55rem .95rem;font-size:.82rem;white-space:nowrap}
   .btn-control{bottom:5.4rem}
+  .btn-soporte{bottom:8.7rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -179,6 +195,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 </header>
 
 <div class="anuncio" id="anuncio"></div>
+<div class="novedades" id="novedades">🔔 ¡Hay novedades desde tu última visita! Revisa el tablero de lanzamientos.<button id="novedades-ok">Entendido</button></div>
 
 <main id="inicio">
   <section class="hero" id="lanzamiento">
@@ -302,7 +319,30 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   <a class="btn" href="#lanzamiento">Ver conteo</a>
 </div>
 
+<button class="btn-soporte" id="abrir-soporte">💬 Soporte</button>
 <button class="btn-control" id="abrir-control">🔒 Control</button>
+
+<!-- Soporte: dudas de los usuarios -->
+<div class="modal" id="modal-soporte">
+  <div class="hoja">
+    <h3>💬 Soporte LM Produce</h3>
+    <p class="ayuda">¿Tienes una duda o pregunta sobre las aplicaciones? Escríbela aquí y le llega directo al dueño, Luismiguel Martínez Cabrera.</p>
+    <label for="s-nombre">Tu nombre</label>
+    <input type="text" id="s-nombre" placeholder="Ej.: Juan Pérez">
+    <label for="s-tema">Aplicación</label>
+    <select id="s-tema">
+      <option>Retumbón RD</option><option>CableLink RD</option><option>Stickers con Audio</option>
+      <option>Car Audio DSP Pro</option><option>Otra duda</option>
+    </select>
+    <label for="s-mensaje">Tu duda o mensaje</label>
+    <textarea id="s-mensaje" rows="4" placeholder="Escribe tu duda aquí…"></textarea>
+    <div class="acciones-panel">
+      <button class="btn" id="s-enviar">Enviar mi duda</button>
+      <button class="btn gris" data-cerrar-soporte>Cerrar</button>
+    </div>
+    <p class="estado" id="s-estado"></p>
+  </div>
+</div>
 
 <!-- Acceso al panel -->
 <div class="modal" id="modal-clave">
@@ -479,10 +519,20 @@ function versionesEnVivo(){
 }
 
 /* ---------- cargar config en vivo (con respaldo integrado) ---------- */
+function revisarNovedades(){
+  var act = CFG.actualizado; if(!act) return;
+  var visto = localStorage.getItem('lmp_visto');
+  if(!visto){ localStorage.setItem('lmp_visto', act); return; }
+  if(visto < act) document.getElementById('novedades').classList.add('visible');
+}
+document.getElementById('novedades-ok').addEventListener('click', function(){
+  if(CFG.actualizado) localStorage.setItem('lmp_visto', CFG.actualizado);
+  document.getElementById('novedades').classList.remove('visible');
+});
 function cargarConfig(){
   fetch(CONFIG_URL + '?t=' + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); } aplicarConfig(); })
+    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); } aplicarConfig(); revisarNovedades(); })
     .catch(function(){ aplicarConfig(); });
 }
 aplicarConfig();
@@ -496,20 +546,18 @@ function abrir(id){ $(id).classList.add('abierto'); }
 function cerrar(id){ $(id).classList.remove('abierto'); }
 document.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-clave'); }); });
 
+var CLAVE_DUENO = '2020';
 $('abrir-control').addEventListener('click', function(){
   $('clave-estado').textContent = '';
-  $('clave-ayuda').textContent = localStorage.getItem('lmp_pin')
-    ? 'Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.'
-    : 'Primera vez: crea tu clave de dueño (la que tú quieras, apúntala bien). Solo tú ves este panel.';
+  $('clave-ayuda').textContent = 'Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.';
   $('pin').value = '';
   abrir('modal-clave');
 });
 $('entrar').addEventListener('click', function(){
   var pin = $('pin').value.trim();
-  var guardado = localStorage.getItem('lmp_pin');
-  if(!guardado){ if(pin.length < 4){ $('clave-estado').textContent = 'La clave debe tener al menos 4 caracteres.'; $('clave-estado').className = 'estado error'; return; }
-    localStorage.setItem('lmp_pin', pin); }
-  else if(pin !== guardado){ $('clave-estado').textContent = 'Clave incorrecta.'; $('clave-estado').className = 'estado error'; return; }
+  if(pin !== CLAVE_DUENO && pin !== localStorage.getItem('lmp_pin')){
+    $('clave-estado').textContent = 'Clave incorrecta.'; $('clave-estado').className = 'estado error'; return;
+  }
   cerrar('modal-clave'); llenarPanel(); abrir('modal-panel');
 });
 
@@ -583,6 +631,7 @@ $('salir').addEventListener('click', function(){ cerrar('modal-panel'); });
 function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
 $('guardar').addEventListener('click', function(){
   leerPanel();
+  CFG.actualizado = new Date().toISOString();
   var token = $('f-token').value.trim();
   var est = $('panel-estado');
   if(!token){ est.textContent = 'Falta tu llave de GitHub: pégala arriba para poder publicar los cambios. Tu asistente te guía a crearla.'; est.className = 'estado error'; return; }
@@ -598,10 +647,29 @@ $('guardar').addEventListener('click', function(){
       return fetch(api, { method: 'PUT', headers: cab, body: JSON.stringify(cuerpo) });
     })
     .then(function(r){
-      if(r.ok){ est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos.'; est.className = 'estado ok'; aplicarConfig(); }
+      if(r.ok){ localStorage.setItem('lmp_visto', CFG.actualizado || ''); est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos, y a los que vuelvan les saldrá el aviso de novedades.'; est.className = 'estado ok'; aplicarConfig(); }
       else { est.textContent = 'GitHub no aceptó la llave (revisa que sea la correcta y tenga permiso de escritura en este repositorio).'; est.className = 'estado error'; }
     })
     .catch(function(){ est.textContent = 'No se pudo conectar con GitHub. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+});
+
+/* ---------- soporte: dudas de los usuarios al correo del dueño ---------- */
+$('abrir-soporte').addEventListener('click', function(){ $('s-estado').textContent = ''; abrir('modal-soporte'); });
+document.querySelectorAll('[data-cerrar-soporte]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-soporte'); }); });
+$('s-enviar').addEventListener('click', function(){
+  var nombre = $('s-nombre').value.trim(), tema = $('s-tema').value, msg = $('s-mensaje').value.trim();
+  var est = $('s-estado');
+  if(!nombre || !msg){ est.textContent = 'Escribe tu nombre y tu duda para poder enviarla.'; est.className = 'estado error'; return; }
+  est.textContent = 'Enviando…'; est.className = 'estado';
+  fetch('https://formsubmit.co/ajax/luismiguel4953@gmail.com', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ name: nombre, _subject: '💬 Duda de la página de lanzamientos LM Produce — ' + tema, Aplicación: tema, Mensaje: msg, _template: 'table' })
+  })
+  .then(function(r){
+    if(r.ok){ est.textContent = '✅ Tu duda fue enviada. Gracias por escribir a LM Produce.'; est.className = 'estado ok'; $('s-mensaje').value = ''; }
+    else { est.textContent = 'No se pudo enviar ahora. Inténtalo de nuevo en un momento.'; est.className = 'estado error'; }
+  })
+  .catch(function(){ est.textContent = 'No se pudo enviar ahora. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
 });
 </script>
 </body>
