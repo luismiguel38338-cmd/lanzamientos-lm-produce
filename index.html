@@ -606,6 +606,7 @@ var DEFECTO = {
 var CFG = JSON.parse(JSON.stringify(DEFECTO));
 var NOMBRES_REPO = { 'retumbero-rd': 'Retumbón RD', 'cablelink-rd': 'CableLink RD', 'App': 'Stickers con Audio', 'Car-audio-': 'Car Audio DSP Pro' };
 
+var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fechaLarga(iso){
   try{
@@ -682,10 +683,14 @@ setInterval(tick, 1000);
 })();
 
 /* ---------- aparición al desplazar ---------- */
-var io = new IntersectionObserver(function(es){
-  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
-},{threshold:.12});
-document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+} else {
+  document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('visible'); });
+}
 
 
 /* ---------- tablero automático: cada release nuevo se publica solo ---------- */
@@ -764,7 +769,6 @@ versionesEnVivo();
 document.getElementById('anio').textContent = new Date().getFullYear();
 
 /* ================= PANEL DE CONTROL ================= */
-var $ = function(id){ return document.getElementById(id); };
 function abrir(id){ $(id).classList.add('abierto'); }
 function cerrar(id){ $(id).classList.remove('abierto'); }
 document.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-clave'); }); });
