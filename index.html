@@ -16,6 +16,9 @@
 <meta property="og:description" content="Cuenta regresiva oficial, descargas y todas las apps Android de LM Produce en GitHub.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070707">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
@@ -176,18 +179,21 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 .novedad-in b{color:#fff}
 
 
-/* ---------- v14: arriba en iconos, sin movimiento lateral ---------- */
+/* ---------- v15: barra superior profesional ---------- */
+.chip-usuario{cursor:pointer}
 @media (max-width:820px){
-  .nav{flex-wrap:nowrap;gap:.5rem;padding:.6rem .8rem}
-  .logo{gap:.5rem;min-width:0}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;flex-wrap:nowrap}
+  .logo{gap:.45rem;min-width:0;flex:0 1 auto}
+  .logo .marca{flex:0 0 auto}
   .logo small{display:none}
-  .logo .nombre{font-size:.95rem}
-  .nav-links{gap:.4rem;flex-wrap:nowrap}
+  .logo .nombre{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-links{display:flex;align-items:center;gap:.3rem;flex:0 0 auto;flex-wrap:nowrap;margin-left:auto}
   .nav-links .txt{display:none}
-  .nav-links .btn{padding:.5rem .55rem;border-radius:12px}
-  .chip-usuario{margin-left:.2rem;gap:.4rem}
-  .chip-usuario .u-nombre{max-width:86px;font-size:.8rem}
-  .chip-usuario img,.chip-usuario .avatar-letra{width:32px;height:32px}
+  .nav-links .btn{width:38px;height:38px;padding:0;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem}
+  .chip-usuario{margin:0;gap:0}
+  .chip-usuario .u-nombre{display:none}
+  .chip-usuario img,.chip-usuario .avatar-letra{width:34px;height:34px}
+  #mi-perfil{display:none!important}
   .btn-soporte{bottom:8.9rem}
 }
 /* ---------- puerta de acceso (registro obligatorio) ---------- */
@@ -283,6 +289,7 @@ body.bloqueado .puerta{display:flex}
       <a href="#apps">Aplicaciones</a>
     </nav>
     <a class="btn btn-github" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener" title="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="#fff" aria-hidden="true" style="vertical-align:-3px"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> <span class="txt">GitHub</span></a>
+    <span class="campana-wrap" id="campana-wrap"><button class="btn fantasma" id="campana" title="Notificaciones" style="padding:.55rem .7rem;font-size:1rem">🔔</button><span id="campana-badge"></span></span>
     <span class="chip-usuario" id="chip-usuario"><span id="chip-avatar"></span><span class="u-nombre" id="chip-nombre"></span></span>
     <button class="btn fantasma" id="mi-perfil" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Mi perfil">👤 <span class="txt">Mi perfil</span></button>
     <button class="btn fantasma" id="salir-sesion" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Salir">🚪 <span class="txt">Salir</span></button>
@@ -424,6 +431,8 @@ body.bloqueado .puerta{display:flex}
 <button class="btn-soporte" id="abrir-soporte" title="Soporte">💬</button>
 <button class="btn-control" id="abrir-control" title="Control del dueño">🔒</button>
 
+<div class="notis" id="notis"><h4>🔔 Notificaciones</h4><div id="notis-lista"></div></div>
+
 <!-- Soporte: dudas de los usuarios -->
 <div class="modal" id="modal-soporte">
   <div class="hoja">
@@ -456,11 +465,21 @@ body.bloqueado .puerta{display:flex}
     <input type="text" id="p-nombre" autocomplete="name">
     <label>Tu correo</label>
     <input type="email" id="p-correo" disabled>
+    <div class="perfil-datos">
+      <div>📅 Miembro desde: <b id="p-desde">—</b></div>
+      <div>✅ Estado: <b>Correo verificado</b></div>
+      <div>👑 Rol: <b id="p-rol">Usuario</b></div>
+    </div>
     <label for="p-foto">Tu foto de perfil</label>
     <input type="file" id="p-foto" accept="image/*">
     <div class="acciones-panel">
       <button class="btn" id="p-guardar">💾 Guardar perfil</button>
       <button class="btn gris" data-cerrar-perfil>Cerrar</button>
+    </div>
+    <div class="acciones-panel">
+      <button class="btn gris" id="p-notis">🔔 Activar notificaciones</button>
+      <button class="btn gris" id="p-pass">🔑 Cambiar contraseña</button>
+      <button class="btn peligro" id="p-salir">🚪 Cerrar sesión</button>
     </div>
     <p class="estado" id="p-estado"></p>
   </div>
@@ -492,6 +511,7 @@ body.bloqueado .puerta{display:flex}
       <button data-tab="act">🔔 Actualizaciones</button>
       <button data-tab="stats">📊 Descargas</button>
       <button data-tab="llave">🔑 Llave</button>
+      <button data-tab="soporte">📥 Soporte</button>
     </div>
 
     <div class="tab-pag activa" id="tab-lanz">
@@ -535,6 +555,13 @@ body.bloqueado .puerta{display:flex}
       <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
       <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
       <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
+    </div>
+
+    <div class="tab-pag" id="tab-soporte">
+      <h4>📥 Mensajes de soporte recibidos</h4>
+      <p class="ayuda">Aquí te llegan las dudas que los usuarios envían desde el botón 💬 de la página. Solo tú, con tu cuenta de dueño, puedes verlos.</p>
+      <div id="lista-soporte"><p class="ayuda">Cargando…</p></div>
+      <div class="acciones-panel"><button class="btn gris" id="refrescar-soporte">🔄 Actualizar lista</button></div>
     </div>
 
     <div class="acciones-panel">
@@ -718,10 +745,10 @@ document.getElementById('novedades-ok').addEventListener('click', function(){
 function cargarConfig(){
   fetch(CONFIG_URL + '?t=' + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); window.__cfgVivo = true; } aplicarConfig(); revisarNovedades(); })
+    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); window.__cfgVivo = true; } aplicarConfig(); revisarNovedades(); construirNotis(); })
     .catch(function(){ aplicarConfig(); });
 }
-aplicarConfig();
+aplicarConfig(); construirNotis();
 cargarConfig();
 tableroAutomatico();
 versionesEnVivo();
@@ -867,6 +894,7 @@ document.querySelectorAll('[data-tab]').forEach(function(b){
     b.classList.add('activa');
     document.getElementById('tab-' + b.getAttribute('data-tab')).classList.add('activa');
     if(b.getAttribute('data-tab') === 'stats') cargarStats();
+    if(b.getAttribute('data-tab') === 'soporte') cargarSoporte();
   });
 });
 
@@ -906,10 +934,63 @@ function cargarStats(){
       });
   });
 }
+/* ---------- bandeja de soporte del dueño ---------- */
+function cargarSoporte(){
+  var z = $('lista-soporte'); if(!z) return;
+  if(!window.LM_SOPORTE_LISTA){ z.innerHTML = '<p class="ayuda">Inicia sesión con tu cuenta de dueño para ver los mensajes.</p>'; return; }
+  z.innerHTML = '<p class="ayuda">Cargando…</p>';
+  window.LM_SOPORTE_LISTA().then(function(snap){
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no hay mensajes de soporte. Cuando un usuario escriba una duda, aparecerá aquí.</p>'; return; }
+    z.innerHTML = '';
+    snap.forEach(function(doc){
+      var d = doc.data();
+      var div = document.createElement('div'); div.className = 'sop-item';
+      div.innerHTML = '<b>' + esc(d.nombre || 'Sin nombre') + '</b> · ' + esc(d.app || '') +
+        '<small>' + esc(d.correo || '') + ' · ' + (d.fecha ? new Date(d.fecha).toLocaleString('es') : '') + '</small>' +
+        '<div>' + esc(d.mensaje || '') + '</div>';
+      var b = document.createElement('button'); b.className = 'btn gris chico'; b.textContent = '🗑 Borrar';
+      b.addEventListener('click', function(){ window.LM_SOPORTE_BORRAR(doc.id).then(cargarSoporte); });
+      div.appendChild(b); z.appendChild(div);
+    });
+  }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar los mensajes. Entra con tu cuenta de dueño e inténtalo de nuevo.</p>'; });
+}
+var btnSop = document.getElementById('refrescar-soporte');
+if(btnSop) btnSop.addEventListener('click', cargarSoporte);
+
 var btnStats = document.getElementById('refrescar-stats');
 if(btnStats) btnStats.addEventListener('click', cargarStats);
 
-/* ---------- soporte: dudas de los usuarios al correo del dueño ---------- */
+/* ---------- notificaciones (campana) ---------- */
+function construirNotis(){
+  var items = [{ id: 'bienvenida', txt: '👋 Bienvenido a LM Produce', det: 'Aquí verás los lanzamientos y las novedades de las aplicaciones.' }];
+  if(CFG.anuncio) items.push({ id: 'anuncio-' + CFG.anuncio, txt: '📣 ' + CFG.anuncio, det: 'Anuncio del dueño' });
+  (CFG.lanzamientos || []).forEach(function(l){
+    if(l.estado === 'publicado') items.push({ id: 'pub-' + l.app + '-' + l.fecha, txt: '🚀 ' + l.app + ' — ' + (l.titulo || 'Ya disponible'), det: 'Publicado · ' + fechaLarga(l.fecha) });
+    if(l.estado === 'conteo') items.push({ id: 'cnt-' + l.app + '-' + l.fecha, txt: '⏳ ' + l.app + ' — ' + (l.titulo || 'Muy pronto'), det: 'Llega el ' + fechaLarga(l.fecha) });
+  });
+  Object.keys(CFG.actualizaciones || {}).forEach(function(repo){
+    var a = CFG.actualizaciones[repo];
+    if(a && a.salio) items.push({ id: 'act-' + repo + '-' + a.version, txt: '🔔 ¡Actualización ' + (a.version || '') + ' de ' + (NOMBRES_REPO[repo] || repo) + '!', det: 'Ya disponible para descargar' });
+  });
+  var leidas = [];
+  try { leidas = JSON.parse(localStorage.getItem('lm_notis') || '[]'); } catch(e) {}
+  var nuevas = items.filter(function(i){ return leidas.indexOf(i.id) < 0; });
+  var badge = $('campana-badge');
+  badge.textContent = nuevas.length; badge.classList.toggle('visible', nuevas.length > 0);
+  $('notis-lista').innerHTML = items.map(function(i){
+    return '<div class="n-item">' + esc(i.txt) + (i.det ? '<small>' + esc(i.det) + '</small>' : '') + '</div>';
+  }).join('');
+  if(nuevas.length && 'Notification' in window && Notification.permission === 'granted'){
+    try { new Notification('LM Produce', { body: nuevas[0].txt, icon: 'icono-192.png' }); } catch(e) {}
+  }
+  $('campana').onclick = function(){
+    $('notis').classList.toggle('abierto');
+    try { localStorage.setItem('lm_notis', JSON.stringify(items.map(function(i){ return i.id; }))); } catch(e) {}
+    badge.classList.remove('visible');
+  };
+}
+
+/* ---------- soporte: llega al panel del dueño (y copia al correo) ---------- */
 $('abrir-soporte').addEventListener('click', function(){ $('s-estado').textContent = ''; abrir('modal-soporte'); });
 document.querySelectorAll('[data-cerrar-soporte]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-soporte'); }); });
 $('s-enviar').addEventListener('click', function(){
@@ -917,15 +998,21 @@ $('s-enviar').addEventListener('click', function(){
   var est = $('s-estado');
   if(!nombre || !msg){ est.textContent = 'Escribe tu nombre y tu duda para poder enviarla.'; est.className = 'estado error'; return; }
   est.textContent = 'Enviando…'; est.className = 'estado';
-  fetch('https://formsubmit.co/ajax/luismiguel4953@gmail.com', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({ name: nombre, _subject: '💬 Duda de la página de lanzamientos LM Produce — ' + tema, Aplicación: tema, Mensaje: msg, _template: 'table' })
-  })
-  .then(function(r){
-    if(r.ok){ est.textContent = '✅ Tu duda fue enviada. Gracias por escribir a LM Produce.'; est.className = 'estado ok'; $('s-mensaje').value = ''; }
-    else { est.textContent = 'No se pudo enviar ahora. Inténtalo de nuevo en un momento.'; est.className = 'estado error'; }
-  })
-  .catch(function(){ est.textContent = 'No se pudo enviar ahora. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+  function alCorreo(){
+    return fetch('https://formsubmit.co/ajax/luismiguel4953@gmail.com', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name: nombre, _subject: '💬 Duda de la página de lanzamientos LM Produce — ' + tema, Aplicación: tema, Mensaje: msg, _template: 'table' })
+    });
+  }
+  function listo(){ est.textContent = '✅ Tu duda fue enviada. El dueño la verá en su panel. ¡Gracias por escribir!'; est.className = 'estado ok'; $('s-mensaje').value = ''; }
+  var datosSop = { nombre: nombre, app: tema, mensaje: msg, correo: (window.LM_USER && window.LM_USER.email) || '', fecha: new Date().toISOString() };
+  if(window.LM_SOPORTE){
+    window.LM_SOPORTE(datosSop)
+      .then(function(){ alCorreo().catch(function(){}); listo(); })
+      .catch(function(){ est.textContent = 'No se pudo enviar ahora. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+  } else {
+    alCorreo().then(listo).catch(function(){ est.textContent = 'No se pudo enviar ahora. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+  }
 });
 </script>
 
@@ -1059,6 +1146,7 @@ $('s-enviar').addEventListener('click', function(){
     var s = $a('salir-sesion'); if(s) s.style.display = '';
     pintarUsuario(user);
     cargarFoto(user.uid);
+    var cw = $a('campana-wrap'); if(cw) cw.classList.add('visible');
   }
 
   /* ---------- Mi perfil: nombre y foto ---------- */
@@ -1066,6 +1154,10 @@ $('s-enviar').addEventListener('click', function(){
     var u = auth.currentUser; if(!u) return;
     $a('p-nombre').value = u.displayName || '';
     $a('p-correo').value = u.email || '';
+    var desde = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
+    $a('p-desde').textContent = desde ? desde.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com'];
+    $a('p-rol').textContent = duenos.indexOf((u.email || '').toLowerCase()) >= 0 ? '👑 Dueño de LM Produce' : 'Usuario';
     $a('p-foto').value = '';
     $a('p-estado').textContent = '';
     var z = $a('perfil-foto-zona');
@@ -1076,8 +1168,13 @@ $('s-enviar').addEventListener('click', function(){
     $a('modal-perfil').classList.add('abierto');
   }
   $a('mi-perfil').addEventListener('click', abrirPerfil);
+  $a('chip-usuario').addEventListener('click', abrirPerfil);
   document.querySelectorAll('[data-cerrar-perfil]').forEach(function(b){ b.addEventListener('click', function(){ $a('modal-perfil').classList.remove('abierto'); }); });
   var db = firebase.firestore();
+  window.LM_USER = null;
+  window.LM_SOPORTE = function(datos){ return db.collection('soporte').add(datos); };
+  window.LM_SOPORTE_LISTA = function(){ return db.collection('soporte').orderBy('fecha', 'desc').limit(30).get(); };
+  window.LM_SOPORTE_BORRAR = function(id){ return db.collection('soporte').doc(id).delete(); };
   var fotoCache = '';
   function cargarFoto(uid){
     db.collection('usuarios').doc(uid).get().then(function(doc){
@@ -1096,6 +1193,21 @@ $('s-enviar').addEventListener('click', function(){
     };
     img.src = URL.createObjectURL(file);
   }
+  $a('p-pass').addEventListener('click', function(){
+    var u = auth.currentUser; if(!u) return;
+    var est = $a('p-estado');
+    auth.sendPasswordResetEmail(u.email).then(function(){ est.textContent = '📧 Te enviamos un correo para cambiar tu contraseña.'; est.className = 'estado ok'; })
+      .catch(function(err){ est.textContent = errorAmable(err.code); est.className = 'estado error'; });
+  });
+  $a('p-notis').addEventListener('click', function(){
+    var est = $a('p-estado');
+    if(!('Notification' in window)){ est.textContent = 'Este navegador no soporta notificaciones.'; est.className = 'estado error'; return; }
+    Notification.requestPermission().then(function(p){
+      est.textContent = p === 'granted' ? '🔔 Notificaciones activadas. Te avisaremos de las novedades.' : 'Las notificaciones quedaron desactivadas.';
+      est.className = 'estado ' + (p === 'granted' ? 'ok' : 'error');
+    });
+  });
+  $a('p-salir').addEventListener('click', function(){ $a('modal-perfil').classList.remove('abierto'); auth.signOut(); });
   $a('p-guardar').addEventListener('click', function(){
     var u = auth.currentUser; if(!u) return;
     var est = $a('p-estado'), btn = $a('p-guardar');
@@ -1121,9 +1233,10 @@ $('s-enviar').addEventListener('click', function(){
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
 
   auth.onAuthStateChanged(function(user){
+    window.LM_USER = user || null;
     if(user && user.emailVerified){ desbloquear(user); }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; }
+    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); }
   });
 })();
 </script>
