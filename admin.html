@@ -51,6 +51,14 @@ main{flex:1;padding:1.2rem;max-width:75rem;margin:0 auto;width:100%}
 .card .num{font-size:1.9rem;font-weight:800}
 .card .lbl{color:var(--suave);font-size:.85rem;margin-top:.2rem}
 .item{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c}
+.item.usu{flex-direction:column;align-items:stretch}
+.usu-cab{display:flex;align-items:center;gap:.7rem}
+.usu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.usu-grid .btn{width:100%;justify-content:center}
+.usu-beta{border-top:1px dashed var(--linea);padding-top:.6rem}
+.usu-beta select{width:100%;margin:.35rem 0 .5rem}
+.beta-chip{display:inline-flex;align-items:center;gap:.3rem;background:#161616;border:1px solid var(--linea);border-radius:999px;padding:.15rem .55rem;font-size:.78rem;margin:.15rem .2rem 0 0}
+.beta-chip button{background:none;border:none;color:#ff8a80;cursor:pointer;font-size:.85rem;padding:0}
 .item img,.letra{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
 .letra{display:flex;align-items:center;justify-content:center;background:#262626;font-weight:800;font-size:1.05rem}
 .datos{flex:1;min-width:0}
@@ -600,13 +608,18 @@ function cargarUsuarios(){
     lista.forEach(function(d){
       var uid = d.__uid, bloq = !!bloqueados[uid], on = !!enLinea[uid];
       var esYo = YO && uid === YO.uid;
-      var div = document.createElement('div'); div.className = 'item';
+      var div = document.createElement('div'); div.className = 'item usu';
       var avatar = d.foto ? '<img src="' + d.foto + '" alt="">' : '<div class="letra">' + esc((d.nombre || 'U').charAt(0).toUpperCase()) + '</div>';
       var estadoTxt = bloq ? '🚫 Bloqueado' : (on ? '<span class="punto"></span>En línea ahora' : '<span class="punto fuera"></span>Última actividad: ' + hace(d.ultimoAcceso));
       var registro = d.creado ? new Date(d.creado).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-      div.innerHTML = avatar + '<div class="datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>Registro: ' + registro + ' · ' + estadoTxt + '</small></div>';
+      var cab = document.createElement('div'); cab.className = 'usu-cab';
+      cab.innerHTML = avatar + '<div class="datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>Registro: ' + registro + ' · ' + estadoTxt + '</small></div>';
+      div.appendChild(cab);
       if(esYo){ var sp = document.createElement('span'); sp.className = 'chip rojo'; sp.textContent = '👑 Tú (admin)'; div.appendChild(sp); }
       else {
+        var perm = permisos[uid] || {};
+        var appsPerm = perm.apps || [];
+        var grid = document.createElement('div'); grid.className = 'usu-grid';
         var b = document.createElement('button');
         b.className = 'btn ' + (bloq ? 'gris' : 'peligro') + ' chico';
         b.textContent = bloq ? '✅ Desbloquear' : '🚫 Bloquear';
@@ -618,11 +631,7 @@ function cargarUsuarios(){
           op.then(function(){ registrarActividad((bloq ? 'Readmitió al usuario ' : 'Bloqueó al usuario ') + (d.correo || uid)); cargarUsuarios(); })
             .catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
         });
-        div.appendChild(b);
-        /* controles extra: permiso de descargas y acceso beta por app */
-        var perm = permisos[uid] || {};
-        var appsPerm = perm.apps || [];
-        var ctr = document.createElement('div'); ctr.className = 'acciones'; ctr.style.marginTop = '.45rem';
+        grid.appendChild(b);
         var bDesc = document.createElement('button');
         bDesc.className = 'btn gris chico';
         bDesc.textContent = perm.descargas ? '🔓 Descargas: SÍ' : '🔒 Descargas: NO';
@@ -632,12 +641,18 @@ function cargarUsuarios(){
             .then(function(){ registrarActividad((!perm.descargas ? 'Permitió descargas a ' : 'Quitó descargas a ') + (d.correo || uid)); cargarUsuarios(); })
             .catch(function(){ bDesc.disabled = false; bDesc.textContent = 'Reintentar'; });
         });
-        ctr.appendChild(bDesc);
+        grid.appendChild(bDesc);
+        var bBetaToggle = document.createElement('button');
+        bBetaToggle.className = 'btn gris chico'; bBetaToggle.textContent = '🧪 Acceso beta';
+        grid.appendChild(bBetaToggle);
+        div.appendChild(grid);
+        var zonaBeta = document.createElement('div'); zonaBeta.className = 'usu-beta'; zonaBeta.style.display = 'none';
+        var lab = document.createElement('label'); lab.textContent = 'Dar acceso anticipado a una aplicación:'; zonaBeta.appendChild(lab);
         var sel = document.createElement('select');
         (CFG.aplicaciones || []).forEach(function(a){ var o = document.createElement('option'); o.value = a.repo; o.textContent = a.nombre; sel.appendChild(o); });
-        ctr.appendChild(sel);
+        zonaBeta.appendChild(sel);
         var bBeta = document.createElement('button');
-        bBeta.className = 'btn gris chico'; bBeta.textContent = '🧪 Dar acceso beta';
+        bBeta.className = 'btn chico'; bBeta.textContent = '🧪 Dar acceso a esta app'; bBeta.style.width = '100%';
         bBeta.addEventListener('click', function(){
           var repo = sel.value; if(!repo || appsPerm.indexOf(repo) >= 0) return;
           bBeta.disabled = true; bBeta.textContent = 'Un momento…';
@@ -645,13 +660,23 @@ function cargarUsuarios(){
             .then(function(){ registrarActividad('Dio acceso beta de ' + repo + ' a ' + (d.correo || uid)); cargarUsuarios(); })
             .catch(function(){ bBeta.disabled = false; bBeta.textContent = 'Reintentar'; });
         });
-        ctr.appendChild(bBeta);
-        div.appendChild(ctr);
+        zonaBeta.appendChild(bBeta);
         if(appsPerm.length){
-          var info = document.createElement('small');
-          info.textContent = '🧪 Beta: ' + appsPerm.join(', ');
-          div.appendChild(info);
+          var chips = document.createElement('div'); chips.style.marginTop = '.5rem';
+          appsPerm.forEach(function(repo){
+            var chip = document.createElement('span'); chip.className = 'beta-chip';
+            chip.innerHTML = '🧪 ' + esc(repo) + ' ';
+            var x = document.createElement('button'); x.textContent = '✕'; x.title = 'Quitar acceso';
+            x.addEventListener('click', function(){
+              var nueva = appsPerm.filter(function(r){ return r !== repo; });
+              db.collection('permisos').doc(uid).set({ apps: nueva }, { merge: true }).then(cargarUsuarios);
+            });
+            chip.appendChild(x); chips.appendChild(chip);
+          });
+          zonaBeta.appendChild(chips);
         }
+        bBetaToggle.addEventListener('click', function(){ zonaBeta.style.display = zonaBeta.style.display === 'none' ? '' : 'none'; });
+        div.appendChild(zonaBeta);
       }
       zu.appendChild(div);
     });
