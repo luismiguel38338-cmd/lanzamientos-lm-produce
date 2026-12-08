@@ -11,7 +11,7 @@
     "app": "Retumbón RD",
     "repo": "retumbero-rd",
     "titulo": "Versión completa",
-    "fecha": "2026-12-15T04:00:00-04:00"
+    "fecha": "2026-12-15T04:00:00.000Z"
   },
   "lanzamientos": [
     {
@@ -63,7 +63,7 @@
       "nombre": "LM Store",
       "repo": "lm-store",
       "descripcion": "La tienda oficial de LM Produce: instala y actualiza todas las aplicaciones desde un solo lugar",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "build": "",
       "estado": "disponible",
       "github": "https://github.com/luismiguel38338-cmd/lm-store",
@@ -122,5 +122,11 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-08T21:51:14.266Z"
+  "actualizado": "2026-12-08T21:11:28.171Z",
+  "bloqueoDescargas": true,
+  "tienda": {
+    "ultimaVersion": "1.1.0",
+    "forzar": false,
+    "mensaje": ""
+  }
 }
