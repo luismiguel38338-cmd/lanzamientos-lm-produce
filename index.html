@@ -196,6 +196,10 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   #mi-perfil{display:none!important}
   .btn-soporte{bottom:8.9rem}
 }
+
+/* ---------- v16: detalles finos ---------- */
+::selection{background:var(--rojo);color:#fff}
+@media (max-width:820px){ .hero-nota{padding-right:4.4rem} }
 /* ---------- puerta de acceso (registro obligatorio) ---------- */
 body.bloqueado .nav, body.bloqueado main, body.bloqueado footer, body.bloqueado .barra-movil,
 body.bloqueado .btn-control, body.bloqueado .btn-soporte, body.bloqueado .anuncio, body.bloqueado .novedades{display:none!important}
@@ -251,7 +255,7 @@ body.bloqueado .puerta{display:flex}
 <div class="fondo"></div>
 <div class="puerta" id="puerta">
   <div class="puerta-caja">
-    <span class="marca">LM</span>
+    <img src="icono-192.png" alt="LM Produce" style="width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgba(225,6,0,.35)">
     <h2>LM PRODUCE</h2>
     <p>Esta página es solo para usuarios registrados. Crea tu cuenta gratis o inicia sesión para ver los lanzamientos y descargar las aplicaciones.</p>
     <div class="puerta-tabs">
@@ -478,6 +482,7 @@ body.bloqueado .puerta{display:flex}
     </div>
     <div class="acciones-panel">
       <button class="btn gris" id="p-notis">🔔 Activar notificaciones</button>
+      <button class="btn gris" id="p-instalar">📲 Instalar la app</button>
       <button class="btn gris" id="p-pass">🔑 Cambiar contraseña</button>
       <button class="btn peligro" id="p-salir">🚪 Cerrar sesión</button>
     </div>
@@ -960,6 +965,10 @@ if(btnSop) btnSop.addEventListener('click', cargarSoporte);
 var btnStats = document.getElementById('refrescar-stats');
 if(btnStats) btnStats.addEventListener('click', cargarStats);
 
+/* ---------- instalar como app ---------- */
+window.__instalarPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__instalarPrompt = e; });
+
 /* ---------- notificaciones (campana) ---------- */
 function construirNotis(){
   var items = [{ id: 'bienvenida', txt: '👋 Bienvenido a LM Produce', det: 'Aquí verás los lanzamientos y las novedades de las aplicaciones.' }];
@@ -1206,6 +1215,16 @@ $('s-enviar').addEventListener('click', function(){
       est.textContent = p === 'granted' ? '🔔 Notificaciones activadas. Te avisaremos de las novedades.' : 'Las notificaciones quedaron desactivadas.';
       est.className = 'estado ' + (p === 'granted' ? 'ok' : 'error');
     });
+  });
+  $a('p-instalar').addEventListener('click', function(){
+    var est = $a('p-estado');
+    if(window.__instalarPrompt){
+      window.__instalarPrompt.prompt();
+      window.__instalarPrompt.userChoice.then(function(){ window.__instalarPrompt = null; });
+    } else {
+      est.textContent = 'Para instalarla: abre el menú ⋮ de tu navegador y toca «Instalar app» o «Añadir a pantalla de inicio». Quedará con su icono LM en tu teléfono.';
+      est.className = 'estado ok';
+    }
   });
   $a('p-salir').addEventListener('click', function(){ $a('modal-perfil').classList.remove('abierto'); auth.signOut(); });
   $a('p-guardar').addEventListener('click', function(){
