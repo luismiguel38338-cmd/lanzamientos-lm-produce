@@ -283,6 +283,16 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
         <p class="ayuda">Actívalas en este teléfono para que los mensajes de soporte te lleguen con sonido, aunque no tengas la página abierta.</p>
         <div class="acciones"><button class="btn gris" id="conf-push">🔔 Activar notificaciones en este teléfono</button></div>
         <p class="estado" id="conf-push-estado"></p>
+        <div style="border:1px solid var(--linea);border-radius:14px;padding:.9rem;margin-top:1.2rem;background:#0c0c0c">
+          <h3 style="margin-top:0">🛍️ Control de la tienda — LM Store</h3>
+          <p class="ayuda">Control remoto de LM Store: desde aquí avisas a la tienda cuál es su última versión y si la actualización es obligatoria. Se aplica al guardar con el botón de abajo.</p>
+          <label>Última versión de la tienda</label>
+          <input type="text" id="t-version" placeholder="Ej.: 1.1.0">
+          <label class="ayuda" style="margin-top:.8rem"><input type="checkbox" id="t-forzar" style="width:auto"> Forzar actualización</label>
+          <p class="ayuda">Si lo activas, la tienda avisará a todos los usuarios que hay una versión obligatoria.</p>
+          <label>Mensaje para los usuarios</label>
+          <input type="text" id="t-mensaje" placeholder="Ej.: Nueva versión con mejoras. Actualiza para seguir usando la tienda.">
+        </div>
       </section>
 
       <div class="acciones" style="margin-top:1.6rem">
@@ -430,8 +440,9 @@ function cargarConfig(){
     if(!CFG.destacado) CFG.destacado = { app: 'Retumbón RD', titulo: 'Versión completa', fecha: '2026-12-15T00:00:00-04:00', repo: 'retumbero-rd' };
     if(!CFG.actualizaciones) CFG.actualizaciones = {};
     if(!CFG.configuracion) CFG.configuracion = {};
+    if(!CFG.tienda || typeof CFG.tienda !== 'object') CFG.tienda = { ultimaVersion: '1.1.0', forzar: false, mensaje: '' };
     pintarConfig();
-  }).catch(function(){ CFG = { aplicaciones: aplicacionesDefecto(), lanzamientos: [], actualizaciones: {}, configuracion: {} }; pintarConfig(); });
+  }).catch(function(){ CFG = { aplicaciones: aplicacionesDefecto(), lanzamientos: [], actualizaciones: {}, configuracion: {}, tienda: { ultimaVersion: '1.1.0', forzar: false, mensaje: '' } }; pintarConfig(); });
 }
 function aplicacionesDefecto(){
   return [
@@ -453,6 +464,9 @@ function pintarConfig(){
   $('c-nombre').value = c.nombre || 'LM Produce'; $('c-contacto').value = c.contacto || '';
   $('c-github').value = c.github || 'https://github.com/luismiguel38338-cmd'; $('c-youtube').value = c.youtube || '';
   $('c-tiktok').value = c.tiktok || ''; $('c-pie').value = c.pie || '';
+  var t = CFG.tienda || {};
+  $('t-version').value = t.ultimaVersion || ''; $('t-forzar').checked = !!t.forzar;
+  $('t-mensaje').value = t.mensaje || '';
   pintarApps(); pintarLanz();
 }
 function recogerConfig(){
@@ -460,6 +474,7 @@ function recogerConfig(){
   CFG.anuncio = $('an-texto').value.trim();
   CFG.anuncioProgramado = { texto: $('ap-texto').value.trim(), tipo: $('ap-tipo').value, desde: $('ap-desde').value, hasta: $('ap-hasta').value, activo: $('ap-activo').checked };
   CFG.configuracion = { nombre: $('c-nombre').value.trim(), contacto: $('c-contacto').value.trim(), github: $('c-github').value.trim(), youtube: $('c-youtube').value.trim(), tiktok: $('c-tiktok').value.trim(), pie: $('c-pie').value.trim() };
+  CFG.tienda = { ultimaVersion: $('t-version').value.trim(), forzar: $('t-forzar').checked, mensaje: $('t-mensaje').value.trim() };
   recogerApps(); recogerLanz();
 }
 $('guardar').addEventListener('click', function(){

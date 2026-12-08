@@ -123,5 +123,10 @@
   "pie": ""
  },
  "actualizado": "2026-12-08T21:11:28.171Z",
- "bloqueoDescargas": true
+ "bloqueoDescargas": true,
+ "tienda": {
+  "ultimaVersion": "1.1.0",
+  "forzar": false,
+  "mensaje": ""
+ }
 }
