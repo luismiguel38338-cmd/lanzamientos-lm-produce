@@ -16,6 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://api.github.com">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
@@ -157,6 +159,18 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 .switch{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;font-size:.9rem;color:var(--gris)}
 .switch input{width:auto;accent-color:var(--rojo);transform:scale(1.25)}
 
+
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.9rem 0 .2rem}
+.tabs button{background:#1b1b1b;color:var(--gris);border:1px solid #333;border-radius:999px;padding:.45rem .9rem;font-weight:700;font-size:.85rem}
+.tabs button.activa{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.tab-pag{display:none}
+.tab-pag.activa{display:block}
+.stat-fila{display:flex;justify-content:space-between;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c;font-size:.92rem}
+.stat-fila b{font-family:'Archivo'}
+.novedad-box{max-width:1200px;margin:0 auto;padding:0 1.1rem}
+.novedad-in{border:1px dashed #3d3d3d;border-radius:16px;padding:1rem 1.2rem;color:var(--gris);display:none}
+.novedad-in.visible{display:block}
+.novedad-in b{color:#fff}
 @media (max-width:820px){
   .nav-links{display:none}
   .hero{padding-top:2.1rem}
@@ -212,6 +226,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
     <div class="hero-ctas">
       <a class="btn" id="hero-btn" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver el lanzamiento</a>
       <a class="btn fantasma" href="#disponibles">Apps ya disponibles</a>
+      <button class="btn fantasma" id="compartir">📤 Compartir</button>
     </div>
     <p class="hero-nota">La aplicación destacada está en fase de pruebas con probadores beta. No saldrá al público hasta completar las pruebas y la verificación de calidad. — LM Produce</p>
   </section>
@@ -223,6 +238,8 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
     <p class="sub reveal">Los lanzamientos que el dueño anuncia desde su panel de control, en el orden en que él los pone.</p>
     <div class="tarjetas" id="tablero"></div>
   </section>
+
+  <div class="novedad-box"><div class="novedad-in" id="novedad-in"></div></div>
 
   <section class="seccion" id="disponibles">
     <h2 class="reveal">Ya <span class="rojo">disponibles</span></h2>
@@ -364,38 +381,61 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   <div class="hoja">
     <h3>🎛️ Control de lanzamientos</h3>
     <p class="ayuda">Todo lo que cambies aquí y guardes se refleja en la página pública para todos los usuarios. No tienes que salir de esta página.</p>
-
-    <h4>📣 Anuncio (barra superior de la página)</h4>
-    <label for="f-anuncio">Texto del anuncio (déjalo vacío para no mostrar ninguno)</label>
-    <input type="text" id="f-anuncio" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
-
-    <h4>⏳ Lanzamiento destacado y conteo</h4>
-    <div class="fila">
-      <div><label for="f-dest-app">Aplicación destacada</label><input type="text" id="f-dest-app"></div>
-      <div><label for="f-dest-repo">Repositorio (GitHub)</label><input type="text" id="f-dest-repo"></div>
-    </div>
-    <div class="fila">
-      <div><label for="f-dest-titulo">Título del lanzamiento</label><input type="text" id="f-dest-titulo"></div>
-      <div><label for="f-dest-fecha">Fecha del conteo</label><input type="datetime-local" id="f-dest-fecha"></div>
+    <div class="tabs">
+      <button data-tab="lanz" class="activa">🚀 Lanzamientos</button>
+      <button data-tab="anuncio">📣 Anuncio</button>
+      <button data-tab="act">🔔 Actualizaciones</button>
+      <button data-tab="stats">📊 Descargas</button>
+      <button data-tab="llave">🔑 Llave</button>
     </div>
 
-    <h4>🚀 Tablero de lanzamientos</h4>
-    <p class="ayuda">Pon lanzamientos nuevos, cámbialos, cancélalos o quítalos. Los que estén en «Oculto» o «Cancelado» no se ven en la página.</p>
-    <div id="lista-lanz"></div>
-    <div class="acciones-panel"><button class="btn gris" id="agregar-lanz">+ Añadir lanzamiento</button></div>
+    <div class="tab-pag activa" id="tab-lanz">
+      <h4>⏳ Lanzamiento destacado y conteo</h4>
+      <div class="fila">
+        <div><label for="f-dest-app">Aplicación destacada</label><input type="text" id="f-dest-app"></div>
+        <div><label for="f-dest-repo">Repositorio (GitHub)</label><input type="text" id="f-dest-repo"></div>
+      </div>
+      <div class="fila">
+        <div><label for="f-dest-titulo">Título del lanzamiento</label><input type="text" id="f-dest-titulo"></div>
+        <div><label for="f-dest-fecha">Fecha del conteo</label><input type="datetime-local" id="f-dest-fecha"></div>
+      </div>
+      <h4>🚀 Tablero de lanzamientos</h4>
+      <p class="ayuda">Pon lanzamientos nuevos, cámbialos, cancélalos o quítalos. Los que estén en «Oculto» o «Cancelado» no se ven en la página.</p>
+      <div id="lista-lanz"></div>
+      <div class="acciones-panel"><button class="btn gris" id="agregar-lanz">+ Añadir lanzamiento</button></div>
+    </div>
 
-    <h4>🔔 Actualizaciones por aplicación</h4>
-    <div id="lista-act"></div>
+    <div class="tab-pag" id="tab-anuncio">
+      <h4>📣 Anuncio (barra superior de la página)</h4>
+      <label for="f-anuncio">Texto del anuncio (déjalo vacío para no mostrar ninguno)</label>
+      <input type="text" id="f-anuncio" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
+      <p class="ayuda">El anuncio se ve arriba de todo en la página, con fondo rojo, para todos los usuarios.</p>
+    </div>
 
-    <h4>🔑 Llave de guardado (GitHub)</h4>
-    <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Si aún no tienes tu llave, tu asistente te guía a crearla en 4 pasos.</p>
-    <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
-    <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
-    <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
+    <div class="tab-pag" id="tab-act">
+      <h4>🔔 Actualizaciones por aplicación</h4>
+      <div id="lista-act"></div>
+    </div>
+
+    <div class="tab-pag" id="tab-stats">
+      <h4>📊 Descargas reales desde GitHub</h4>
+      <p class="ayuda">Cuántas veces se han descargado tus aplicaciones, contado por GitHub en vivo.</p>
+      <div id="lista-stats"><p class="ayuda">Cargando datos…</p></div>
+      <div class="acciones-panel"><button class="btn gris" id="refrescar-stats">↻ Actualizar datos</button></div>
+    </div>
+
+    <div class="tab-pag" id="tab-llave">
+      <h4>🔑 Llave de guardado (GitHub)</h4>
+      <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Si aún no tienes tu llave, tu asistente te guía a crearla en 4 pasos.</p>
+      <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
+      <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
+      <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
+    </div>
 
     <div class="acciones-panel">
       <button class="btn" id="guardar">💾 Guardar y publicar</button>
       <button class="btn gris" id="ver-pagina">Ver la página</button>
+      <button class="btn gris" id="copiar-enlace">📋 Copiar enlace</button>
       <button class="btn peligro" id="salir">Salir del panel</button>
     </div>
     <p class="estado" id="panel-estado"></p>
@@ -462,6 +502,9 @@ function aplicarConfig(){
         '<div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/' + esc(l.repo||'') + '/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>';
     }).join('');
   }
+  // caja de novedades
+  var nv = document.getElementById('novedad-in');
+  if(nv){ if(CFG.actualizado){ nv.innerHTML = '🆕 <b>Último cambio en la página:</b> ' + fechaLarga(CFG.actualizado) + '. Todo lo nuevo se anuncia primero en el tablero de lanzamientos.'; nv.classList.add('visible'); } else { nv.classList.remove('visible'); } }
   // insignias de actualización en tarjetas
   document.querySelectorAll('[data-repo]').forEach(function(card){
     var repo = card.getAttribute('data-repo');
@@ -652,6 +695,57 @@ $('guardar').addEventListener('click', function(){
     })
     .catch(function(){ est.textContent = 'No se pudo conectar con GitHub. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
 });
+
+
+/* ---------- pestañas del panel ---------- */
+document.querySelectorAll('[data-tab]').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('[data-tab]').forEach(function(x){ x.classList.remove('activa'); });
+    document.querySelectorAll('.tab-pag').forEach(function(x){ x.classList.remove('activa'); });
+    b.classList.add('activa');
+    document.getElementById('tab-' + b.getAttribute('data-tab')).classList.add('activa');
+    if(b.getAttribute('data-tab') === 'stats') cargarStats();
+  });
+});
+
+/* ---------- compartir la página ---------- */
+var btnComp = document.getElementById('compartir');
+if(btnComp) btnComp.addEventListener('click', function(){
+  var datos = { title: 'Lanzamientos LM Produce', text: 'Mira los lanzamientos y apps de LM Produce:', url: location.href };
+  if(navigator.share){ navigator.share(datos).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(location.href); btnComp.textContent = '✅ ¡Enlace copiado!'; setTimeout(function(){ btnComp.textContent = '📤 Compartir'; }, 2000); }
+});
+var btnCopiar = document.getElementById('copiar-enlace');
+if(btnCopiar) btnCopiar.addEventListener('click', function(){
+  if(navigator.clipboard){ navigator.clipboard.writeText(location.href); btnCopiar.textContent = '✅ ¡Copiado!'; setTimeout(function(){ btnCopiar.textContent = '📋 Copiar enlace'; }, 2000); }
+});
+
+/* ---------- estadísticas reales de descargas (GitHub) ---------- */
+function cargarStats(){
+  var c = document.getElementById('lista-stats'); if(!c) return;
+  c.innerHTML = '<p class="ayuda">Cargando datos…</p>';
+  var repos = Object.keys(NOMBRES_REPO); var hecho = 0; var filas = {}; var total = 0;
+  repos.forEach(function(repo){
+    fetch('https://api.github.com/repos/luismiguel38338-cmd/' + repo + '/releases?per_page=100', {headers:{'Accept':'application/vnd.github+json'}})
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rels){
+        var suma = 0;
+        (rels||[]).forEach(function(rel){ (rel.assets||[]).forEach(function(a){ suma += (a.download_count||0); }); });
+        filas[repo] = suma; total += suma;
+      })
+      .catch(function(){ filas[repo] = 0; })
+      .finally(function(){
+        hecho++;
+        if(hecho === repos.length){
+          c.innerHTML = repos.map(function(repo){
+            return '<div class="stat-fila"><b>' + esc(NOMBRES_REPO[repo]) + '</b><span>' + (filas[repo]||0) + ' descargas</span></div>';
+          }).join('') + '<div class="stat-fila"><b>TOTAL</b><span>' + total + ' descargas</span></div>';
+        }
+      });
+  });
+}
+var btnStats = document.getElementById('refrescar-stats');
+if(btnStats) btnStats.addEventListener('click', cargarStats);
 
 /* ---------- soporte: dudas de los usuarios al correo del dueño ---------- */
 $('abrir-soporte').addEventListener('click', function(){ $('s-estado').textContent = ''; abrir('modal-soporte'); });
