@@ -1165,7 +1165,7 @@ $('s-enviar').addEventListener('click', function(){
       body: JSON.stringify({ name: nombre, _subject: '💬 Duda de la página de lanzamientos LM Produce — ' + tema, Aplicación: tema, Mensaje: msg, _template: 'table' })
     });
   }
-  function listo(){ est.textContent = '✅ Tu duda fue enviada. El dueño la verá en su panel. ¡Gracias por escribir!'; est.className = 'estado ok'; $('s-mensaje').value = ''; }
+  function listo(){ est.textContent = '✅ Tu duda fue enviada. El dueño la verá en su panel. ¡Gracias por escribir!'; est.className = 'estado ok'; $('s-mensaje').value = ''; if(window.LM_NOTIFICAR_DUENO) window.LM_NOTIFICAR_DUENO('💬 Nuevo mensaje de soporte', tema + ': ' + msg.slice(0, 120)); }
   var datosSop = { nombre: nombre, app: tema, mensaje: msg, correo: (window.LM_USER && window.LM_USER.email) || '', fecha: new Date().toISOString(), estado: 'pendiente', respuesta: '' };
   if(window.LM_SOPORTE){
     window.LM_SOPORTE(datosSop)
@@ -1359,6 +1359,45 @@ $('s-enviar').addEventListener('click', function(){
 
   /* ---------- presencia en tiempo real y bloqueo del administrador ---------- */
   var latido = null, dejarDeVigilar = null, uidActivo = null;
+  /* ---------- notificaciones push al teléfono (con sonido) ---------- */
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  function urlB64aUint8(b64){
+    var relleno = '='.repeat((4 - (b64.length % 4)) % 4);
+    var base = (b64 + relleno).replace(/-/g, '+').replace(/_/g, '/');
+    var crudo = atob(base), arr = new Uint8Array(crudo.length);
+    for(var i = 0; i < crudo.length; i++) arr[i] = crudo.charCodeAt(i);
+    return arr;
+  }
+  var CORREOS_DUENO = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
+  function suscribirPush(){
+    var u = auth.currentUser;
+    if(!u || !('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve(false);
+    if(!('Notification' in window) || Notification.permission !== 'granted') return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function(reg){
+      return fetch('/api/push-key').then(function(r){ return r.json(); }).then(function(d){
+        return reg.pushManager.getSubscription().then(function(prev){
+          if(prev) return prev;
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64aUint8(d.key) });
+        });
+      });
+    }).then(function(sub){
+      var datos = { sub: JSON.parse(JSON.stringify(sub)), actualizado: Date.now() };
+      var guardar = db.collection('pushSubs').doc(u.uid).set(datos, { merge: true });
+      if(CORREOS_DUENO.indexOf(u.email) >= 0) guardar = guardar.then(function(){ return db.collection('pushDueno').doc(u.uid).set(datos, { merge: true }); });
+      return guardar.then(function(){ return true; });
+    }).catch(function(){ return false; });
+  }
+  window.LM_NOTIFICAR_DUENO = function(titulo, texto){
+    var u = auth.currentUser; if(!u) return;
+    db.collection('pushDueno').get().then(function(snap){
+      var items = [];
+      snap.forEach(function(doc){ var d = doc.data(); if(d && d.sub) items.push({ uid: doc.id, sub: d.sub }); });
+      if(!items.length) return null;
+      return u.getIdToken().then(function(t){
+        return fetch('/api/notificar', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items, titulo: titulo, texto: texto }) });
+      });
+    }).catch(function(){});
+  };
   function diaHoy(){ return new Date().toISOString().slice(0, 10); }
   window.LM_CLIC = function(){
     db.collection('estadisticas').doc(diaHoy()).set({ clics: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
@@ -1405,6 +1444,7 @@ $('s-enviar').addEventListener('click', function(){
     }).catch(function(){});
     db.collection('estadisticas').doc(diaHoy()).set({ visitas: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
     cargarAvisos();
+    suscribirPush();
     function pulso(){ db.collection('presencia').doc(user.uid).set({ nombre: datos.nombre, correo: datos.correo, t: Date.now() }).catch(function(){}); }
     pulso();
     if(latido) clearInterval(latido);
@@ -1447,8 +1487,15 @@ $('s-enviar').addEventListener('click', function(){
     var est = $a('p-estado');
     if(!('Notification' in window)){ est.textContent = 'Este navegador no soporta notificaciones.'; est.className = 'estado error'; return; }
     Notification.requestPermission().then(function(p){
-      est.textContent = p === 'granted' ? '🔔 Notificaciones activadas. Te avisaremos de las novedades.' : 'Las notificaciones quedaron desactivadas.';
-      est.className = 'estado ' + (p === 'granted' ? 'ok' : 'error');
+      if(p === 'granted'){
+        suscribirPush().then(function(ok){
+          est.textContent = ok ? '🔔 Notificaciones activadas: los avisos te llegarán al teléfono con sonido, aunque no tengas la página abierta.' : 'Permiso dado, pero no se pudo registrar este teléfono. Inténtalo de nuevo.';
+          est.className = 'estado ' + (ok ? 'ok' : 'error');
+        });
+      } else {
+        est.textContent = 'Las notificaciones quedaron desactivadas.';
+        est.className = 'estado error';
+      }
     });
   });
   $a('p-instalar').addEventListener('click', function(){
