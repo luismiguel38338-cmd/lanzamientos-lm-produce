@@ -426,7 +426,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 
     <div class="tab-pag" id="tab-llave">
       <h4>🔑 Llave de guardado (GitHub)</h4>
-      <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Si aún no tienes tu llave, tu asistente te guía a crearla en 4 pasos.</p>
+      <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Es opcional: sin llave, al guardar se descarga el archivo del tablero y tu asistente lo publica por ti.</p>
       <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
       <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
       <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
@@ -713,7 +713,17 @@ $('guardar').addEventListener('click', function(){
   CFG.actualizado = new Date().toISOString();
   var token = $('f-token').value.trim();
   var est = $('panel-estado');
-  if(!token){ est.textContent = 'Falta tu llave de GitHub: pégala arriba para poder publicar los cambios. Tu asistente te guía a crearla.'; est.className = 'estado error'; return; }
+  if(!token){
+    // Sin llave: se descarga el archivo del tablero para que el dueño se lo envíe a su asistente y él lo publique.
+    var blob = new Blob([JSON.stringify(CFG, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'config.json'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    aplicarConfig();
+    est.textContent = '✅ Tus cambios están aplicados aquí y se descargó el archivo config.json. Envíale ese archivo a tu asistente por el chat y él lo publica en tu página en 1 minuto. (Si algún día quieres que se publique solo, tu asistente conecta tu llave en la pestaña 🔑 Llave.)';
+    est.className = 'estado ok';
+    return;
+  }
   if($('f-recordar').checked) localStorage.setItem('lmp_token', token); else localStorage.removeItem('lmp_token');
   est.textContent = 'Guardando en tu GitHub…'; est.className = 'estado';
   var api = 'https://api.github.com/repos/' + REPO + '/contents/config.json';
