@@ -2,6 +2,7 @@ const { exigirAdmin } = require('../_lib');
 
 const REPO = 'luismiguel38338-cmd/lanzamientos-lm-produce';
 const PATH = 'config.json';
+const RAMA = process.env.CONFIG_BRANCH || 'main';
 
 function ghHeaders() {
   return {
@@ -15,7 +16,7 @@ function ghHeaders() {
 module.exports = async function (req, res) {
   if (req.method === 'GET') {
     try {
-      const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/' + PATH + '?t=' + Date.now());
+      const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + RAMA + '/' + PATH + '?t=' + Date.now());
       if (!r.ok) return res.status(502).json({ error: 'No se pudo leer la configuración' });
       return res.status(200).json(await r.json());
     } catch (e) {
@@ -48,14 +49,14 @@ module.exports = async function (req, res) {
 
   try {
     const api = 'https://api.github.com/repos/' + REPO + '/contents/' + PATH;
-    const actual = await fetch(api, { headers: ghHeaders() });
+    const actual = await fetch(api + '?ref=' + encodeURIComponent(RAMA), { headers: ghHeaders() });
     if (!actual.ok) return res.status(502).json({ error: 'GitHub no respondió al leer' });
     const datos = await actual.json();
     const contenido = Buffer.from(JSON.stringify(limpio, null, 2), 'utf8').toString('base64');
     const put = await fetch(api, {
       method: 'PUT',
       headers: Object.assign(ghHeaders(), { 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ message: 'Panel maestro: guardar configuración', content: contenido, sha: datos.sha })
+      body: JSON.stringify({ message: 'Panel maestro: guardar configuración', content: contenido, sha: datos.sha, branch: RAMA })
     });
     if (!put.ok) return res.status(502).json({ error: 'GitHub rechazó el guardado' });
     return res.status(200).json({ ok: true, actualizado: limpio.actualizado });
