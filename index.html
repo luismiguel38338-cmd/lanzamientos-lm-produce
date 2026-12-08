@@ -300,10 +300,29 @@ body.bloqueado .zona-perfil{display:none!important}
 #campana-badge{position:static;margin-left:auto;background:var(--rojo);min-width:22px;height:22px;font-size:.7rem}
 .menu-pie{margin-top:auto;padding:.9rem 1rem;color:var(--muted);font-size:.74rem;border-top:1px solid #1d1d1d;text-align:center}
 body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
+/* ---------- pantalla SIN SERVICIO (usuario bloqueado) ---------- */
+#sin-servicio{position:fixed;inset:0;z-index:400;background:radial-gradient(120% 90% at 50% 0%,#1a0505 0%,#050505 55%);display:none;align-items:center;justify-content:center;padding:1.2rem}
+#sin-servicio.visible{display:flex}
+#sin-servicio .caja{text-align:center;max-width:420px}
+#sin-servicio .icono{font-size:4.2rem;line-height:1}
+#sin-servicio h1{font-size:2.2rem;letter-spacing:.14em;margin:.9rem 0 .4rem;color:#fff}
+#sin-servicio h1 span{color:var(--rojo)}
+#sin-servicio p{color:var(--muted);font-size:.98rem}
+#sin-servicio .btn{margin-top:1.3rem}
 </style>
 </head>
 <body class="bloqueado">
 <div class="fondo"></div>
+<!-- SIN SERVICIO: lo ve un usuario con el acceso retirado -->
+<div id="sin-servicio" role="alert">
+  <div class="caja">
+    <div class="icono">🚫</div>
+    <h1>SIN <span>SERVICIO</span></h1>
+    <p>Tu acceso a esta página fue retirado por el administrador.</p>
+    <p>Si piensas que es un error, contacta a LM Produce.</p>
+    <button class="btn gris" id="ss-salir">Cerrar sesión</button>
+  </div>
+</div>
 <div class="puerta" id="puerta">
   <div class="puerta-caja">
     <img src="icono-192.png" alt="LM Produce" style="width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgba(225,6,0,.35)">
@@ -1449,14 +1468,29 @@ $('s-enviar').addEventListener('click', function(){
     pulso();
     if(latido) clearInterval(latido);
     latido = setInterval(pulso, 30000);
-    if(dejarDeVigilar) dejarDeVigilar();
-    dejarDeVigilar = db.collection('bloqueos').doc(user.uid).onSnapshot(function(doc){
-      if(doc.exists){ window.__bloqueadoMsg = true; auth.signOut(); }
+    vigilarBloqueo(user);
+  }
+  /* ---------- SIN SERVICIO: acceso retirado ---------- */
+  var dejarDeVigilarSS = null;
+  function mostrarSinServicio(){
+    if(latido){ clearInterval(latido); latido = null; }
+    if(uidActivo){ db.collection('presencia').doc(uidActivo).delete().catch(function(){}); }
+    document.body.classList.add('bloqueado');
+    var ss = $a('sin-servicio'); if(ss) ss.classList.add('visible');
+  }
+  function ocultarSinServicio(){ var ss = $a('sin-servicio'); if(ss) ss.classList.remove('visible'); }
+  function vigilarBloqueo(user){
+    if(dejarDeVigilarSS) dejarDeVigilarSS();
+    dejarDeVigilarSS = db.collection('bloqueos').doc(user.uid).onSnapshot(function(doc){
+      if(doc.exists){ mostrarSinServicio(); }
+      else if($a('sin-servicio') && $a('sin-servicio').classList.contains('visible')){ ocultarSinServicio(); desbloquear(user); }
     }, function(){});
   }
   function cerrarSesionLocal(){
     if(latido){ clearInterval(latido); latido = null; }
     if(dejarDeVigilar){ dejarDeVigilar(); dejarDeVigilar = null; }
+    if(dejarDeVigilarSS){ dejarDeVigilarSS(); dejarDeVigilarSS = null; }
+    ocultarSinServicio();
     if(uidActivo){ var u0 = uidActivo; uidActivo = null; db.collection('presencia').doc(u0).delete().catch(function(){}); }
   }
   var fotoCache = '';
@@ -1532,17 +1566,18 @@ $('s-enviar').addEventListener('click', function(){
     }
   });
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
+  $a('ss-salir').addEventListener('click', function(){ auth.signOut(); });
 
   auth.onAuthStateChanged(function(user){
     window.LM_USER = user || null;
     if(user && user.emailVerified){
       db.collection('bloqueos').doc(user.uid).get().then(function(doc){
-        if(doc.exists){ window.__bloqueadoMsg = true; auth.signOut(); }
+        if(doc.exists){ mostrarSinServicio(); vigilarBloqueo(user); }
         else { desbloquear(user); }
       }).catch(function(){ desbloquear(user); });
     }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); if(window.__bloqueadoMsg){ window.__bloqueadoMsg = false; estado('🚫 Tu acceso a esta página fue retirado por el administrador.'); } var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
+    else { cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
   });
 })();
 </script>
