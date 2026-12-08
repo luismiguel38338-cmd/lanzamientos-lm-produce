@@ -198,14 +198,14 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   .chip-usuario .u-nombre{display:none}
   .chip-usuario img,.chip-usuario .avatar-letra{width:34px;height:34px}
   #mi-perfil{display:none!important}
-  .btn-soporte{bottom:8.9rem}
+  .btn-soporte{bottom:4.6rem}
 }
 
 /* ---------- v16: detalles finos ---------- */
 ::selection{background:var(--rojo);color:#fff}
 @media (max-width:820px){ .hero-nota{padding-right:4.4rem} }
 /* ---------- puerta de acceso (registro obligatorio) ---------- */
-body.bloqueado .nav, body.bloqueado main, body.bloqueado footer, body.bloqueado .barra-movil,
+body.bloqueado .nav, body.bloqueado main, body.bloqueado footer,
 body.bloqueado .btn-control, body.bloqueado .btn-soporte, body.bloqueado .anuncio, body.bloqueado .novedades{display:none!important}
 .puerta{display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.2rem}
 body.bloqueado .puerta{display:flex}
@@ -305,7 +305,7 @@ body.bloqueado .puerta{display:flex}
 </header>
 
 <div class="anuncio" id="anuncio"></div>
-<div class="novedades" id="novedades">🔔 ¡Hay novedades desde tu última visita! Revisa el tablero de lanzamientos.<button id="novedades-ok">Entendido</button></div>
+
 
 <main id="inicio">
   <section class="hero" id="lanzamiento">
@@ -431,10 +431,7 @@ body.bloqueado .puerta{display:flex}
   </div>
 </footer>
 
-<div class="barra-movil">
-  <div class="bm-txt"><b id="bm-app">RETUMBÓN RD</b><br>Faltan <span id="bm-dias">6 días</span></div>
-  <a class="btn" href="#lanzamiento">Ver conteo</a>
-</div>
+
 
 <button class="btn-soporte" id="abrir-soporte" title="Soporte">💬</button>
 <button class="btn-control" id="abrir-control" title="Control del dueño">🔒</button>
@@ -629,7 +626,7 @@ function aplicarConfig(){
   document.getElementById('hero-lema').innerHTML = 'Llega la <b>' + esc(d.titulo||'') + '</b> de <b>' + esc(d.app) + '</b> — el lanzamiento oficial de LM Produce.';
   document.getElementById('conteo-titulo').textContent = 'CUENTA REGRESIVA · ' + fechaLarga(d.fecha).toUpperCase();
   document.getElementById('hero-btn').href = 'https://github.com/luismiguel38338-cmd/' + (d.repo||'retumbero-rd') + '/releases';
-  document.getElementById('bm-app').textContent = d.app.toUpperCase();
+
   destinoTs = new Date(d.fecha).getTime();
   // tablero (si el tablero en vivo no cargó, se queda el que ya trae la página)
   var tb = document.getElementById('tablero');
@@ -669,10 +666,10 @@ function poner(id, v){
 function tick(){
   if(!destinoTs) return;
   var falta = destinoTs - Date.now();
-  if(falta <= 0){ poner('d','00'); poner('h','00'); poner('m','00'); poner('s','00'); document.getElementById('bm-dias').textContent = '¡ya llegó!'; return; }
+  if(falta <= 0){ poner('d','00'); poner('h','00'); poner('m','00'); poner('s','00'); return; }
   var d = Math.floor(falta/86400000), h = Math.floor(falta/3600000)%24, m = Math.floor(falta/60000)%60, s = Math.floor(falta/1000)%60;
   poner('d', dos(d)); poner('h', dos(h)); poner('m', dos(m)); poner('s', dos(s));
-  document.getElementById('bm-dias').textContent = d + (d===1 ? ' día' : ' días');
+
 }
 setInterval(tick, 1000);
 
@@ -721,7 +718,7 @@ function tableroAutomatico(){
 function revisarTags(repo, tag){
   try{
     var guardadas = JSON.parse(localStorage.getItem('lmp_tags') || '{}');
-    if(guardadas[repo] && guardadas[repo] !== tag){ document.getElementById('novedades').classList.add('visible'); }
+    // las novedades se anuncian en la campana de notificaciones
     guardadas[repo] = tag;
     localStorage.setItem('lmp_tags', JSON.stringify(guardadas));
   }catch(e){}
@@ -748,14 +745,8 @@ function versionesEnVivo(){
 /* ---------- cargar config en vivo (con respaldo integrado) ---------- */
 function revisarNovedades(){
   var act = CFG.actualizado; if(!act) return;
-  var visto = localStorage.getItem('lmp_visto');
-  if(!visto){ localStorage.setItem('lmp_visto', act); return; }
-  if(visto < act) document.getElementById('novedades').classList.add('visible');
+  try{ localStorage.setItem('lmp_visto', act); }catch(e){}
 }
-document.getElementById('novedades-ok').addEventListener('click', function(){
-  if(CFG.actualizado) localStorage.setItem('lmp_visto', CFG.actualizado);
-  document.getElementById('novedades').classList.remove('visible');
-});
 function cargarConfig(){
   fetch(CONFIG_URL + '?t=' + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
@@ -887,7 +878,7 @@ $('guardar').addEventListener('click', function(){
       return fetch(api, { method: 'PUT', headers: cab, body: JSON.stringify(cuerpo) });
     })
     .then(function(r){
-      if(r.ok){ localStorage.setItem('lmp_visto', CFG.actualizado || ''); est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos, y a los que vuelvan les saldrá el aviso de novedades.'; est.className = 'estado ok'; aplicarConfig(); }
+      if(r.ok){ localStorage.setItem('lmp_visto', CFG.actualizado || ''); est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos, y los usuarios lo verán en la campana de notificaciones.'; est.className = 'estado ok'; aplicarConfig(); }
       else {
         localStorage.removeItem('lmp_token'); $('f-token').value = '';
         bajarArchivo(); aplicarConfig();
@@ -1053,6 +1044,7 @@ $('s-enviar').addEventListener('click', function(){
   if(!window.firebase){ falloCarga(); return; }
   firebase.initializeApp(firebaseConfig);
   var auth = firebase.auth();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
   var modo = 'entrar';
 
   function estado(txt, ok){ var e = $a('a-estado'); e.textContent = txt; e.className = 'estado ' + (ok ? 'ok' : 'error'); }
