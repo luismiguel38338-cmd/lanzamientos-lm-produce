@@ -219,10 +219,10 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
     <p class="lema" id="hero-lema">La <b>versión completa</b> del reproductor de música con DSP profesional — solo con la música de tu teléfono.</p>
     <p class="conteo-titulo" id="conteo-titulo">CUENTA REGRESIVA · 15 DE DICIEMBRE DE 2026</p>
     <div class="conteo" role="timer" aria-label="Cuenta regresiva al lanzamiento destacado">
-      <div class="caja"><span class="num" id="d">--</span><span class="etq">DÍAS</span></div>
-      <div class="caja"><span class="num" id="h">--</span><span class="etq">HORAS</span></div>
-      <div class="caja"><span class="num" id="m">--</span><span class="etq">MINUTOS</span></div>
-      <div class="caja"><span class="num" id="s">--</span><span class="etq">SEGUNDOS</span></div>
+      <div class="caja"><span class="num" id="d">06</span><span class="etq">DÍAS</span></div>
+      <div class="caja"><span class="num" id="h">10</span><span class="etq">HORAS</span></div>
+      <div class="caja"><span class="num" id="m">45</span><span class="etq">MINUTOS</span></div>
+      <div class="caja"><span class="num" id="s">00</span><span class="etq">SEGUNDOS</span></div>
     </div>
     <div class="hero-ctas">
       <a class="btn" id="hero-btn" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver el lanzamiento</a>
@@ -237,7 +237,11 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   <section class="seccion" id="lanzamientos-sec">
     <h2 class="reveal">Tablero de <span class="rojo">lanzamientos</span></h2>
     <p class="sub reveal">Los lanzamientos que el dueño anuncia desde su panel de control, en el orden en que él los pone.</p>
-    <div class="tarjetas" id="tablero"></div>
+    <div class="tarjetas" id="tablero">
+      <article class="tarjeta"><h3>Retumbón RD</h3><span class="chip rojo">⏳ En conteo · 15 de diciembre de 2026</span><p>Versión completa — 15 de diciembre de 2026.</p><div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>
+      <article class="tarjeta"><h3>CableLink RD</h3><span class="chip rojo">v1.3.0 · Sincronización inalámbrica</span><p>Sincronización inalámbrica — 7 de diciembre de 2026.</p><div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/cablelink-rd/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>
+      <article class="tarjeta"><h3>Stickers con Audio</h3><span class="chip rojo">v1.0.0 · Versión completa</span><p>Versión completa — 5 de diciembre de 2026.</p><div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/App/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>
+    </div>
   </section>
 
   <div class="novedad-box"><div class="novedad-in" id="novedad-in"></div></div>
@@ -333,7 +337,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 </footer>
 
 <div class="barra-movil">
-  <div class="bm-txt"><b id="bm-app">RETUMBÓN RD</b><br>Faltan <span id="bm-dias">-- días</span></div>
+  <div class="bm-txt"><b id="bm-app">RETUMBÓN RD</b><br>Faltan <span id="bm-dias">6 días</span></div>
   <a class="btn" href="#lanzamiento">Ver conteo</a>
 </div>
 
@@ -489,8 +493,9 @@ function aplicarConfig(){
   document.getElementById('hero-btn').href = 'https://github.com/luismiguel38338-cmd/' + (d.repo||'retumbero-rd') + '/releases';
   document.getElementById('bm-app').textContent = d.app.toUpperCase();
   destinoTs = new Date(d.fecha).getTime();
-  // tablero
+  // tablero (si el tablero en vivo no cargó, se queda el que ya trae la página)
   var tb = document.getElementById('tablero');
+  if(window.__cfgVivo){
   var visibles = (CFG.lanzamientos||[]).filter(function(l){ return l.estado === 'conteo' || l.estado === 'publicado'; });
   if(!visibles.length){ tb.innerHTML = '<div class="vacio">Todavía no hay lanzamientos anunciados.</div>'; }
   else{
@@ -502,6 +507,7 @@ function aplicarConfig(){
         '<p>' + esc(l.titulo || '') + (l.fecha ? ' — ' + esc(fechaLarga(l.fecha)) + '.' : '.') + '</p>' +
         '<div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/' + esc(l.repo||'') + '/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>';
     }).join('');
+  }
   }
   // caja de novedades
   var nv = document.getElementById('novedad-in');
@@ -611,7 +617,7 @@ document.getElementById('novedades-ok').addEventListener('click', function(){
 function cargarConfig(){
   fetch(CONFIG_URL + '?t=' + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); } aplicarConfig(); revisarNovedades(); })
+    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); window.__cfgVivo = true; } aplicarConfig(); revisarNovedades(); })
     .catch(function(){ aplicarConfig(); });
 }
 aplicarConfig();
