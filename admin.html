@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LM PRODUCE · MASTER CONTROL CENTER</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--rojo:#e10600;--rojo2:#ff2a1f;--fondo:#050505;--panel:#101010;--panel2:#161616;--linea:#2a2a2a;--texto:#f5f5f5;--suave:#a8a8a8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:system-ui,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;background:#0c0c0c;border:1px solid var(--linea);color:var(--texto);border-radius:10px;padding:.6rem .7rem;width:100%;font-size:.95rem}
+label{display:block;font-size:.8rem;color:var(--suave);margin:.7rem 0 .3rem}
+h1,h2,h3{font-family:system-ui;font-weight:800;letter-spacing:.02em}
+.oculto{display:none!important}
+/* ---------- acceso ---------- */
+.acceso{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:radial-gradient(60rem 30rem at 50% -10%,rgba(225,6,0,.25),transparent 60%)}
+.tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--linea);border-radius:20px;padding:2rem 1.6rem;max-width:26rem;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.6);text-align:center}
+.tarjeta img{width:84px;height:84px;border-radius:50%;border:2px solid var(--rojo)}
+.tarjeta h1{font-size:1.35rem;margin-top:.8rem}
+.tarjeta h1 span{color:var(--rojo2)}
+.tarjeta p{color:var(--suave);font-size:.9rem;margin:.5rem 0 1rem}
+.btn{background:linear-gradient(180deg,var(--rojo2),var(--rojo));color:#fff;border:none;border-radius:12px;padding:.75rem 1.1rem;font-weight:700;width:100%;margin-top:1rem;box-shadow:0 8px 20px rgba(225,6,0,.35)}
+.btn:disabled{opacity:.55}
+.btn.gris{background:#232323;box-shadow:none}
+.btn.peligro{background:#2a0d0d;border:1px solid #7a1616;color:#ff8a80;box-shadow:none}
+.btn.chico{width:auto;padding:.45rem .8rem;margin-top:0;font-size:.85rem}
+.estado{font-size:.88rem;margin-top:.8rem;min-height:1.1em}
+.estado.error{color:#ff8a80}.estado.ok{color:#7be495}
+.gira{display:inline-block;width:.9em;height:.9em;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:giro .7s linear infinite;vertical-align:-2px;margin-right:.4rem}
+@keyframes giro{to{transform:rotate(360deg)}}
+/* ---------- panel ---------- */
+.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8rem;background:rgba(8,8,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea);padding:.6rem 1rem}
+.barra img{width:38px;height:38px;border-radius:50%;border:2px solid var(--rojo)}
+.barra .tit{font-weight:800;line-height:1.05}
+.barra .tit span{color:var(--rojo2);display:block;font-size:.72rem;letter-spacing:.18em}
+.barra .sp{flex:1}
+.barra .quien{font-size:.8rem;color:var(--suave);text-align:right}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+nav.lateral{width:15.5rem;flex:none;border-right:1px solid var(--linea);background:#0a0a0a;padding:1rem .7rem;display:flex;flex-direction:column;gap:.3rem}
+nav.lateral button{display:flex;gap:.6rem;align-items:center;background:transparent;border:1px solid transparent;color:var(--texto);text-align:left;padding:.65rem .8rem;border-radius:12px;font-size:.95rem}
+nav.lateral button.activa{background:linear-gradient(180deg,rgba(225,6,0,.22),rgba(225,6,0,.08));border-color:rgba(225,6,0,.5)}
+main{flex:1;padding:1.2rem;max-width:75rem;margin:0 auto;width:100%}
+.seccion{display:none}.seccion.activa{display:block}
+.seccion h2{font-size:1.25rem;margin-bottom:.4rem}
+.ayuda{color:var(--suave);font-size:.88rem;margin:.3rem 0 .8rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.8rem;margin:1rem 0}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--linea);border-radius:16px;padding:1rem;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+.card .num{font-size:1.9rem;font-weight:800}
+.card .lbl{color:var(--suave);font-size:.85rem;margin-top:.2rem}
+.item{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c}
+.item img,.letra{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.letra{display:flex;align-items:center;justify-content:center;background:#262626;font-weight:800;font-size:1.05rem}
+.datos{flex:1;min-width:0}
+.datos b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datos small{color:var(--suave);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ddc84;margin-right:.3rem}
+.punto.fuera{background:#555}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.acciones{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.acciones .btn{width:auto;margin-top:0}
+textarea{min-height:5.5rem;resize:vertical}
+canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--linea);border-radius:12px}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:.15rem .6rem;font-size:.78rem;color:var(--suave)}
+.chip.rojo{border-color:rgba(225,6,0,.6);color:#ffb3ab}
+@media (max-width:760px){
+  .layout{flex-direction:column}
+  nav.lateral{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--linea)}
+  nav.lateral button{white-space:nowrap}
+  .fila{grid-template-columns:1fr}
+  .barra .quien{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== ACCESO ======== -->
+<div class="acceso" id="vista-acceso">
+  <div class="tarjeta">
+    <img src="icono-192.png" alt="LM Produce">
+    <h1>LM PRODUCE<br><span>MASTER CONTROL CENTER</span></h1>
+    <p>Panel privado de administración. Solo el propietario autorizado puede entrar: el servidor comprueba tu identidad en cada operación.</p>
+    <label for="a-correo" style="text-align:left">Tu correo</label>
+    <input type="email" id="a-correo" autocomplete="email" placeholder="correo@ejemplo.com">
+    <label for="a-clave" style="text-align:left">Tu contraseña</label>
+    <input type="password" id="a-clave" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn" id="a-entrar">Entrar al panel</button>
+    <p class="estado" id="a-estado"></p>
+    <a href="./" style="color:var(--suave);font-size:.85rem">← Volver a la página pública</a>
+  </div>
+</div>
+
+<!-- ======== DENEGADO ======== -->
+<div class="acceso oculto" id="vista-denegado">
+  <div class="tarjeta">
+    <div style="font-size:3rem">⛔</div>
+    <h1>ACCESO DENEGADO</h1>
+    <p>Tu cuenta no tiene autorización de administrador. El servidor verificó tu identidad y no está en la lista autorizada.</p>
+    <button class="btn gris" id="d-salir">Cerrar sesión</button>
+    <p style="margin-top:1rem"><a href="./" style="color:var(--suave);font-size:.85rem">← Volver a la página pública</a></p>
+  </div>
+</div>
+
+<!-- ======== PANEL ======== -->
+<div id="vista-panel" class="oculto">
+  <div class="barra">
+    <img src="icono-192.png" alt="LM">
+    <div class="tit">LM PRODUCE <span>MASTER CONTROL CENTER</span></div>
+    <div class="sp"></div>
+    <div class="quien" id="quien"></div>
+    <button class="btn gris chico" id="ir-publica">🌐 Página pública</button>
+    <button class="btn gris chico" id="salir">🚪 Salir</button>
+  </div>
+  <div class="layout">
+    <nav class="lateral" id="nav">
+      <button data-sec="inicio" class="activa">🏠 Panel principal</button>
+      <button data-sec="apps">📱 Aplicaciones</button>
+      <button data-sec="lanz">🚀 Lanzamientos</button>
+      <button data-sec="anuncios">📣 Anuncios</button>
+      <button data-sec="usuarios">👥 Usuarios</button>
+      <button data-sec="soporte">📥 Soporte</button>
+      <button data-sec="stats">📊 Estadísticas</button>
+      <button data-sec="notis">🔔 Notificaciones</button>
+      <button data-sec="config">⚙️ Configuración</button>
+    </nav>
+    <main>
+      <section class="seccion activa" id="sec-inicio">
+        <h2>Panel principal</h2>
+        <p class="ayuda">Resumen en vivo de tu plataforma. Los cambios que guardes se publican desde el servidor y se ven en la página pública.</p>
+        <div class="cards" id="resumen"></div>
+        <h3>🕘 Últimas actividades administrativas</h3>
+        <div id="actividad"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="seccion" id="sec-apps">
+        <h2>📱 Gestión de aplicaciones</h2>
+        <p class="ayuda">Añade, edita o elimina aplicaciones. La destacada ⭐ sale en grande en la página principal.</p>
+        <div id="lista-apps"></div>
+        <div class="acciones"><button class="btn gris" id="app-nueva">+ Añadir aplicación</button></div>
+      </section>
+
+      <section class="seccion" id="sec-lanz">
+        <h2>🚀 Gestión de lanzamientos</h2>
+        <p class="ayuda">El lanzamiento destacado manda en el conteo de la página principal. Ordena con las flechas.</p>
+        <h3 style="margin-top:.6rem">⏳ Destacado y conteo</h3>
+        <div class="fila">
+          <div><label>Aplicación destacada</label><input type="text" id="d-app"></div>
+          <div><label>Repositorio (GitHub)</label><input type="text" id="d-repo"></div>
+        </div>
+        <div class="fila">
+          <div><label>Título del lanzamiento</label><input type="text" id="d-titulo"></div>
+          <div><label>Fecha del conteo</label><input type="datetime-local" id="d-fecha"></div>
+        </div>
+        <h3 style="margin-top:1rem">🚀 Tablero de lanzamientos</h3>
+        <div id="lista-lanz"></div>
+        <div class="acciones"><button class="btn gris" id="lanz-nuevo">+ Añadir lanzamiento</button></div>
+      </section>
+
+      <section class="seccion" id="sec-anuncios">
+        <h2>📣 Centro de anuncios</h2>
+        <p class="ayuda">El anuncio se ve arriba de la página pública para todos los visitantes.</p>
+        <label>Anuncio general (déjalo vacío para no mostrar ninguno)</label>
+        <input type="text" id="an-texto" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
+        <h3 style="margin-top:1.2rem">🗓️ Anuncio programado</h3>
+        <div class="fila">
+          <div><label>Texto programado</label><input type="text" id="ap-texto"></div>
+          <div><label>Tipo</label><select id="ap-tipo"><option value="general">Anuncio general</option><option value="app">Nueva aplicación</option><option value="version">Nueva versión</option><option value="mantenimiento">Mantenimiento</option><option value="importante">Aviso importante</option></select></div>
+        </div>
+        <div class="fila">
+          <div><label>Desde</label><input type="datetime-local" id="ap-desde"></div>
+          <div><label>Hasta</label><input type="datetime-local" id="ap-hasta"></div>
+        </div>
+        <label class="ayuda" style="margin-top:.8rem"><input type="checkbox" id="ap-activo" style="width:auto"> Anuncio programado activo</label>
+      </section>
+
+      <section class="seccion" id="sec-usuarios">
+        <h2>👥 Gestión de usuarios</h2>
+        <p class="ayuda">Presencia en tiempo real y control de acceso. Bloquear saca a la persona de la página al momento; readmitir le devuelve el acceso. Cada acción queda registrada.</p>
+        <h3>🟢 En línea ahora</h3>
+        <div id="lista-enlinea"><p class="ayuda">Cargando…</p></div>
+        <h3 style="margin-top:1rem">👥 Todos los usuarios</h3>
+        <div id="lista-usuarios"><p class="ayuda">Cargando…</p></div>
+        <div class="acciones"><button class="btn gris" id="usu-refrescar">🔄 Actualizar lista</button></div>
+      </section>
+
+      <section class="seccion" id="sec-soporte">
+        <h2>📥 Centro de soporte</h2>
+        <p class="ayuda">Mensajes que los usuarios envían desde la página pública. Puedes responder, marcar como resuelto y eliminar.</p>
+        <div id="lista-soporte"><p class="ayuda">Cargando…</p></div>
+        <div class="acciones"><button class="btn gris" id="sop-refrescar">🔄 Actualizar</button></div>
+      </section>
+
+      <section class="seccion" id="sec-stats">
+        <h2>📊 Estadísticas</h2>
+        <p class="ayuda">Las descargas de GitHub son reales y verificadas por GitHub. Los clics son los que la gente toca en tu página: son cosas distintas y se muestran por separado.</p>
+        <h3>⬇️ Descargas reales (GitHub)</h3>
+        <div id="stats-github"><p class="ayuda">Cargando…</p></div>
+        <h3 style="margin-top:1.2rem">👆 Visitas y clics en la página (por día)</h3>
+        <canvas class="graf" id="graf-visitas" width="900" height="220"></canvas>
+        <div id="stats-dias"></div>
+        <h3 style="margin-top:1.2rem">👥 Registros por día</h3>
+        <canvas class="graf" id="graf-registros" width="900" height="220"></canvas>
+      </section>
+
+      <section class="seccion" id="sec-notis">
+        <h2>🔔 Centro de notificaciones</h2>
+        <p class="ayuda">Envía avisos que los usuarios verán en la campana de la página pública.</p>
+        <div class="fila">
+          <div><label>Tipo</label><select id="n-tipo"><option value="general">Aviso general</option><option value="actualizacion">Actualización disponible</option><option value="lanzamiento">Nuevo lanzamiento</option><option value="mantenimiento">Mantenimiento</option><option value="importante">Mensaje importante</option></select></div>
+          <div><label>Título</label><input type="text" id="n-titulo" placeholder="Ej.: ¡Ya salió CableLink RD v1.4.0!"></div>
+        </div>
+        <label>Mensaje</label>
+        <textarea id="n-texto" placeholder="Escribe el aviso para tus usuarios…"></textarea>
+        <div class="acciones"><button class="btn" id="n-enviar">📤 Enviar notificación</button></div>
+        <h3 style="margin-top:1.2rem">Enviadas</h3>
+        <div id="lista-avisos"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="seccion" id="sec-config">
+        <h2>⚙️ Configuración</h2>
+        <p class="ayuda">Datos generales de la plataforma. Se aplican a la página pública al guardar.</p>
+        <div class="fila">
+          <div><label>Nombre de la plataforma</label><input type="text" id="c-nombre"></div>
+          <div><label>Correo de contacto</label><input type="text" id="c-contacto"></div>
+        </div>
+        <div class="fila">
+          <div><label>GitHub oficial</label><input type="text" id="c-github"></div>
+          <div><label>YouTube</label><input type="text" id="c-youtube"></div>
+        </div>
+        <div class="fila">
+          <div><label>TikTok</label><input type="text" id="c-tiktok"></div>
+          <div><label>Texto del pie de página</label><input type="text" id="c-pie"></div>
+        </div>
+      </section>
+
+      <div class="acciones" style="margin-top:1.6rem">
+        <button class="btn" id="guardar" style="flex:1">💾 Guardar y publicar (servidor)</button>
+      </div>
+      <p class="estado" id="panel-estado"></p>
+    </main>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyD_A1ZXaiNhKu79lJkcFH1ajDMI3uFGzAc",
+  authDomain: "lm-produce-lanzamientos.firebaseapp.com",
+  projectId: "lm-produce-lanzamientos",
+  storageBucket: "lm-produce-lanzamientos.firebasestorage.app",
+  messagingSenderId: "1059735666775",
+  appId: "1:1059735666775:web:3ec0919ee39d6cf1a92312"
+});
+var auth = firebase.auth();
+var db = firebase.firestore();
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function hace(t){ if(!t) return 'sin registro'; var s = Math.floor((Date.now()-t)/1000); if(s<60) return 'ahora mismo'; if(s<3600) return 'hace '+Math.floor(s/60)+' min'; if(s<86400) return 'hace '+Math.floor(s/3600)+' h'; return 'hace '+Math.floor(s/86400)+' días'; }
+var CFG = null;
+var YO = null;
+
+/* ---------- puerta de entrada: el servidor decide ---------- */
+function mostrar(id){ ['vista-acceso','vista-denegado','vista-panel'].forEach(function(v){ $(v).classList.toggle('oculto', v !== id); }); }
+$('a-entrar').addEventListener('click', function(){
+  var correo = $('a-correo').value.trim(), clave = $('a-clave').value;
+  var est = $('a-estado');
+  if(!correo || !clave){ est.textContent = 'Escribe tu correo y tu contraseña.'; est.className = 'estado error'; return; }
+  var b = $('a-entrar'); b.disabled = true; b.innerHTML = '<span class="gira"></span>Verificando en el servidor…';
+  auth.signInWithEmailAndPassword(correo, clave).catch(function(err){
+    b.disabled = false; b.textContent = 'Entrar al panel';
+    est.textContent = 'Correo o contraseña incorrectos.'; est.className = 'estado error';
+  });
+});
+auth.onAuthStateChanged(function(user){
+  if(!user){ mostrar('vista-acceso'); var b = $('a-entrar'); b.disabled = false; b.textContent = 'Entrar al panel'; return; }
+  user.getIdToken().then(function(token){
+    return fetch('/api/admin/me', { headers: { 'Authorization': 'Bearer ' + token } });
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.admin){ YO = user; entrar(); }
+    else { mostrar('vista-denegado'); }
+  }).catch(function(){ mostrar('vista-denegado'); });
+});
+$('d-salir').addEventListener('click', function(){ auth.signOut(); });
+$('salir').addEventListener('click', function(){ auth.signOut(); });
+$('ir-publica').addEventListener('click', function(){ location.href = './'; });
+
+function entrar(){
+  mostrar('vista-panel');
+  $('quien').textContent = YO.email || '';
+  cargarConfig().then(function(){ cargarTodo(); });
+}
+function registrarActividad(texto){
+  if(!YO) return;
+  db.collection('actividad').add({ texto: texto, correo: YO.email || '', fecha: Date.now() }).catch(function(){});
+}
+
+/* ---------- navegación ---------- */
+document.querySelectorAll('#nav button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#nav button').forEach(function(x){ x.classList.remove('activa'); });
+    b.classList.add('activa');
+    document.querySelectorAll('.seccion').forEach(function(s){ s.classList.remove('activa'); });
+    $('sec-' + b.getAttribute('data-sec')).classList.add('activa');
+    var sec = b.getAttribute('data-sec');
+    if(sec === 'usuarios') cargarUsuarios();
+    if(sec === 'soporte') cargarSoporte();
+    if(sec === 'stats') cargarStats();
+    if(sec === 'notis') cargarAvisos();
+    if(sec === 'inicio') cargarTodo();
+  });
+});
+
+/* ---------- configuración (vía servidor) ---------- */
+function cargarConfig(){
+  return fetch('/api/admin/config').then(function(r){ return r.json(); }).then(function(d){
+    CFG = d && typeof d === 'object' ? d : {};
+    if(!Array.isArray(CFG.aplicaciones)) CFG.aplicaciones = aplicacionesDefecto();
+    if(!Array.isArray(CFG.lanzamientos)) CFG.lanzamientos = [];
+    if(!CFG.destacado) CFG.destacado = { app: 'Retumbón RD', titulo: 'Versión completa', fecha: '2026-12-15T00:00:00-04:00', repo: 'retumbero-rd' };
+    if(!CFG.actualizaciones) CFG.actualizaciones = {};
+    if(!CFG.configuracion) CFG.configuracion = {};
+    pintarConfig();
+  }).catch(function(){ CFG = { aplicaciones: aplicacionesDefecto(), lanzamientos: [], actualizaciones: {}, configuracion: {} }; pintarConfig(); });
+}
+function aplicacionesDefecto(){
+  return [
+    { nombre: 'Retumbón RD', repo: 'retumbero-rd', descripcion: 'Reproductor de música con DSP profesional', version: '', build: '', estado: 'beta', destacada: true, apk: '', github: 'https://github.com/luismiguel38338-cmd/retumbero-rd' },
+    { nombre: 'CableLink RD', repo: 'cablelink-rd', descripcion: 'Pasa archivos y pantalla entre teléfonos por cable USB', version: 'v1.3.0', build: '', estado: 'disponible', destacada: false, apk: '', github: 'https://github.com/luismiguel38338-cmd/cablelink-rd' },
+    { nombre: 'Stickers con Audio', repo: 'App', descripcion: 'Crea stickers de WhatsApp con audio', version: 'v1.0.0', build: '', estado: 'disponible', destacada: false, apk: '', github: 'https://github.com/luismiguel38338-cmd/App' },
+    { nombre: 'Car Audio DSP Pro', repo: 'Car-audio-', descripcion: 'DSP profesional para el audio de tu carro', version: '', build: '', estado: 'disponible', destacada: false, apk: '', github: 'https://github.com/luismiguel38338-cmd/Car-audio-' }
+  ];
+}
+function pintarConfig(){
+  $('d-app').value = CFG.destacado.app || ''; $('d-repo').value = CFG.destacado.repo || '';
+  $('d-titulo').value = CFG.destacado.titulo || ''; $('d-fecha').value = (CFG.destacado.fecha || '').slice(0, 16);
+  $('an-texto').value = CFG.anuncio || '';
+  var ap = CFG.anuncioProgramado || {};
+  $('ap-texto').value = ap.texto || ''; $('ap-tipo').value = ap.tipo || 'general';
+  $('ap-desde').value = (ap.desde || '').slice(0, 16); $('ap-hasta').value = (ap.hasta || '').slice(0, 16);
+  $('ap-activo').checked = !!ap.activo;
+  var c = CFG.configuracion || {};
+  $('c-nombre').value = c.nombre || 'LM Produce'; $('c-contacto').value = c.contacto || '';
+  $('c-github').value = c.github || 'https://github.com/luismiguel38338-cmd'; $('c-youtube').value = c.youtube || '';
+  $('c-tiktok').value = c.tiktok || ''; $('c-pie').value = c.pie || '';
+  pintarApps(); pintarLanz();
+}
+function recogerConfig(){
+  CFG.destacado = { app: $('d-app').value.trim(), repo: $('d-repo').value.trim(), titulo: $('d-titulo').value.trim(), fecha: $('d-fecha').value ? $('d-fecha').value + ':00-04:00' : CFG.destacado.fecha };
+  CFG.anuncio = $('an-texto').value.trim();
+  CFG.anuncioProgramado = { texto: $('ap-texto').value.trim(), tipo: $('ap-tipo').value, desde: $('ap-desde').value, hasta: $('ap-hasta').value, activo: $('ap-activo').checked };
+  CFG.configuracion = { nombre: $('c-nombre').value.trim(), contacto: $('c-contacto').value.trim(), github: $('c-github').value.trim(), youtube: $('c-youtube').value.trim(), tiktok: $('c-tiktok').value.trim(), pie: $('c-pie').value.trim() };
+  recogerApps(); recogerLanz();
+}
+$('guardar').addEventListener('click', function(){
+  if(!YO) return;
+  var est = $('panel-estado'), b = $('guardar');
+  recogerConfig();
+  b.disabled = true; b.innerHTML = '<span class="gira"></span>Guardando en el servidor…';
+  YO.getIdToken().then(function(token){
+    return fetch('/api/admin/config', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(CFG) });
+  }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(res){
+    b.disabled = false; b.textContent = '💾 Guardar y publicar (servidor)';
+    if(res.ok){ est.textContent = '✅ Guardado y publicado por el servidor. La página pública ya lo refleja.'; est.className = 'estado ok'; registrarActividad('Guardó la configuración de la plataforma'); cargarTodo(); }
+    else { est.textContent = '⛔ El servidor rechazó el guardado: ' + (res.d.error || 'error'); est.className = 'estado error'; }
+  }).catch(function(){ b.disabled = false; b.textContent = '💾 Guardar y publicar (servidor)'; est.textContent = 'No se pudo contactar el servidor.'; est.className = 'estado error'; });
+});
+
+/* ---------- aplicaciones ---------- */
+function pintarApps(){
+  var z = $('lista-apps'); z.innerHTML = '';
+  CFG.aplicaciones.forEach(function(a, i){
+    var div = document.createElement('div');
+    div.style.cssText = 'border:1px solid var(--linea);border-radius:14px;padding:.9rem;margin-top:.7rem;background:#0c0c0c';
+    div.innerHTML =
+      '<div class="fila"><div><label>Nombre</label><input data-a="nombre" value="' + esc(a.nombre) + '"></div>' +
+      '<div><label>Repositorio (GitHub)</label><input data-a="repo" value="' + esc(a.repo) + '"></div></div>' +
+      '<label>Descripción</label><input data-a="descripcion" value="' + esc(a.descripcion) + '">' +
+      '<div class="fila"><div><label>Versión</label><input data-a="version" value="' + esc(a.version) + '"></div>' +
+      '<div><label>N.º de compilación (build)</label><input data-a="build" value="' + esc(a.build) + '"></div></div>' +
+      '<div class="fila"><div><label>Estado</label><select data-a="estado">' +
+      ['desarrollo','beta','disponible','suspendida'].map(function(e){ return '<option value="' + e + '"' + (a.estado === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>Enlace de GitHub</label><input data-a="github" value="' + esc(a.github) + '"></div></div>' +
+      '<label>Enlace directo de descarga APK (opcional)</label><input data-a="apk" value="' + esc(a.apk) + '">' +
+      '<div class="acciones"><button class="btn gris chico" data-destacar="' + i + '">' + (a.destacada ? '⭐ Destacada' : '☆ Destacar') + '</button>' +
+      '<button class="btn peligro chico" data-borrar-app="' + i + '">🗑 Eliminar</button></div>';
+    z.appendChild(div);
+  });
+  z.querySelectorAll('[data-destacar]').forEach(function(b){ b.addEventListener('click', function(){ recogerApps(); var i = +b.getAttribute('data-destacar'); CFG.aplicaciones.forEach(function(a, j){ a.destacada = i === j; }); pintarApps(); }); });
+  z.querySelectorAll('[data-borrar-app]').forEach(function(b){ b.addEventListener('click', function(){ if(!confirm('¿Eliminar esta aplicación de la lista? Esto no borra su repositorio de GitHub.')) return; recogerApps(); CFG.aplicaciones.splice(+b.getAttribute('data-borrar-app'), 1); pintarApps(); }); });
+}
+function recogerApps(){
+  var filas = $('lista-apps').children, out = [];
+  for(var i = 0; i < filas.length; i++){
+    var f = filas[i], o = { destacada: CFG.aplicaciones[i] ? !!CFG.aplicaciones[i].destacada : false };
+    f.querySelectorAll('[data-a]').forEach(function(inp){ o[inp.getAttribute('data-a')] = inp.value.trim(); });
+    out.push(o);
+  }
+  if(out.length) CFG.aplicaciones = out;
+}
+$('app-nueva').addEventListener('click', function(){ recogerApps(); CFG.aplicaciones.push({ nombre: '', repo: '', descripcion: '', version: '', build: '', estado: 'desarrollo', destacada: false, apk: '', github: '' }); pintarApps(); });
+
+/* ---------- lanzamientos ---------- */
+function pintarLanz(){
+  var z = $('lista-lanz'); z.innerHTML = '';
+  CFG.lanzamientos.forEach(function(l, i){
+    var div = document.createElement('div');
+    div.style.cssText = 'border:1px solid var(--linea);border-radius:14px;padding:.9rem;margin-top:.7rem;background:#0c0c0c';
+    div.innerHTML =
+      '<div class="fila"><div><label>Aplicación</label><input data-l="app" value="' + esc(l.app) + '"></div>' +
+      '<div><label>Título</label><input data-l="titulo" value="' + esc(l.titulo) + '"></div></div>' +
+      '<div class="fila"><div><label>Versión</label><input data-l="version" value="' + esc(l.version) + '"></div>' +
+      '<div><label>Fecha</label><input type="date" data-l="fecha" value="' + esc((l.fecha || '').slice(0, 10)) + '"></div></div>' +
+      '<div class="fila"><div><label>Estado</label><select data-l="estado">' +
+      [['conteo','⏳ Conteo'],['publicado','✅ Publicado'],['oculto','🙈 Oculto'],['cancelado','🚫 Cancelado']].map(function(p){ return '<option value="' + p[0] + '"' + (l.estado === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>Repositorio</label><input data-l="repo" value="' + esc(l.repo) + '"></div></div>' +
+      '<div class="acciones"><button class="btn gris chico" data-subir="' + i + '">⬆ Subir</button><button class="btn gris chico" data-bajar="' + i + '">⬇ Bajar</button>' +
+      '<button class="btn peligro chico" data-borrar-lanz="' + i + '">🗑 Quitar</button></div>';
+    z.appendChild(div);
+  });
+  function mover(i, d){ recogerLanz(); var j = i + d; if(j < 0 || j >= CFG.lanzamientos.length) return; var t = CFG.lanzamientos[i]; CFG.lanzamientos[i] = CFG.lanzamientos[j]; CFG.lanzamientos[j] = t; pintarLanz(); }
+  z.querySelectorAll('[data-subir]').forEach(function(b){ b.addEventListener('click', function(){ mover(+b.getAttribute('data-subir'), -1); }); });
+  z.querySelectorAll('[data-bajar]').forEach(function(b){ b.addEventListener('click', function(){ mover(+b.getAttribute('data-bajar'), 1); }); });
+  z.querySelectorAll('[data-borrar-lanz]').forEach(function(b){ b.addEventListener('click', function(){ if(!confirm('¿Quitar este lanzamiento del tablero?')) return; recogerLanz(); CFG.lanzamientos.splice(+b.getAttribute('data-borrar-lanz'), 1); pintarLanz(); }); });
+}
+function recogerLanz(){
+  var filas = $('lista-lanz').children, out = [];
+  for(var i = 0; i < filas.length; i++){
+    var o = {};
+    filas[i].querySelectorAll('[data-l]').forEach(function(inp){ o[inp.getAttribute('data-l')] = inp.value.trim(); });
+    out.push(o);
+  }
+  CFG.lanzamientos = out;
+}
+$('lanz-nuevo').addEventListener('click', function(){ recogerLanz(); CFG.lanzamientos.push({ app: '', titulo: '', version: '', fecha: '', estado: 'conteo', repo: '' }); pintarLanz(); });
+
+/* ---------- panel principal ---------- */
+var DESCARGAS = null;
+function descargasGithub(){
+  if(DESCARGAS) return Promise.resolve(DESCARGAS);
+  var repos = ['retumbero-rd', 'cablelink-rd', 'App', 'Car-audio-'];
+  return Promise.all(repos.map(function(repo){
+    return fetch('https://api.github.com/repos/luismiguel38338-cmd/' + repo + '/releases?per_page=100')
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rels){ var n = 0; (rels || []).forEach(function(rel){ (rel.assets || []).forEach(function(a){ n += a.download_count || 0; }); }); return n; })
+      .catch(function(){ return 0; });
+  })).then(function(nums){ DESCARGAS = nums.reduce(function(a, b){ return a + b; }, 0); return DESCARGAS; });
+}
+function cargarTodo(){
+  if(!CFG) return;
+  Promise.all([
+    db.collection('usuarios').get().catch(function(){ return { size: 0 }; }),
+    db.collection('presencia').get().catch(function(){ return { size: 0, forEach: function(){} }; }),
+    db.collection('soporte').where('estado', '==', 'pendiente').get().catch(function(){ return { size: 0 }; }),
+    descargasGithub()
+  ]).then(function(res){
+    var enLinea = 0;
+    res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea++; });
+    var publicadas = CFG.aplicaciones.filter(function(a){ return a.estado === 'disponible'; }).length;
+    var proximos = CFG.lanzamientos.filter(function(l){ return l.estado === 'conteo'; }).length;
+    var tarjetas = [
+      ['📱', CFG.aplicaciones.length, 'Aplicaciones en total'],
+      ['✅', publicadas, 'Aplicaciones publicadas'],
+      ['⏳', proximos, 'Próximos lanzamientos'],
+      ['👥', res[0].size, 'Usuarios registrados'],
+      ['🟢', enLinea, 'Usuarios conectados ahora'],
+      ['⬇️', res[3], 'Descargas registradas (GitHub)'],
+      ['📥', res[2].size, 'Mensajes de soporte pendientes']
+    ];
+    $('resumen').innerHTML = tarjetas.map(function(t){ return '<div class="card"><div class="num">' + t[0] + ' ' + t[1] + '</div><div class="lbl">' + t[2] + '</div></div>'; }).join('');
+  });
+  db.collection('actividad').orderBy('fecha', 'desc').limit(10).get().then(function(snap){
+    var z = $('actividad');
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no hay actividad registrada.</p>'; return; }
+    z.innerHTML = '';
+    snap.forEach(function(doc){ var d = doc.data(); var div = document.createElement('div'); div.className = 'item'; div.innerHTML = '<div class="datos"><b>' + esc(d.texto || '') + '</b><small>' + esc(d.correo || '') + ' · ' + hace(d.fecha) + '</small></div>'; z.appendChild(div); });
+  }).catch(function(){ $('actividad').innerHTML = '<p class="ayuda">Sin datos de actividad todavía.</p>'; });
+}
+
+/* ---------- usuarios ---------- */
+function cargarUsuarios(){
+  var ze = $('lista-enlinea'), zu = $('lista-usuarios');
+  ze.innerHTML = '<p class="ayuda">Cargando…</p>'; zu.innerHTML = '<p class="ayuda">Cargando…</p>';
+  Promise.all([db.collection('usuarios').get(), db.collection('presencia').get(), db.collection('bloqueos').get()]).then(function(res){
+    var enLinea = {};
+    res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea[doc.id] = d; });
+    var bloqueados = {};
+    res[2].forEach(function(doc){ bloqueados[doc.id] = doc.data(); });
+    var ids = Object.keys(enLinea);
+    ze.innerHTML = ids.length ? '' : '<p class="ayuda">Nadie en línea en este momento.</p>';
+    ids.forEach(function(uid){ var d = enLinea[uid]; var div = document.createElement('div'); div.className = 'item'; div.innerHTML = '<div class="datos"><b><span class="punto"></span>' + esc(d.nombre || 'Usuario') + '</b><small>' + esc(d.correo || '') + '</small></div>'; ze.appendChild(div); });
+    var lista = [];
+    res[0].forEach(function(doc){ var d = doc.data() || {}; d.__uid = doc.id; lista.push(d); });
+    lista.sort(function(a, b){ return (b.ultimoAcceso || 0) - (a.ultimoAcceso || 0); });
+    zu.innerHTML = lista.length ? '' : '<p class="ayuda">Todavía no hay usuarios en la lista.</p>';
+    lista.forEach(function(d){
+      var uid = d.__uid, bloq = !!bloqueados[uid], on = !!enLinea[uid];
+      var esYo = YO && uid === YO.uid;
+      var div = document.createElement('div'); div.className = 'item';
+      var avatar = d.foto ? '<img src="' + d.foto + '" alt="">' : '<div class="letra">' + esc((d.nombre || 'U').charAt(0).toUpperCase()) + '</div>';
+      var estadoTxt = bloq ? '🚫 Bloqueado' : (on ? '<span class="punto"></span>En línea ahora' : '<span class="punto fuera"></span>Última actividad: ' + hace(d.ultimoAcceso));
+      var registro = d.creado ? new Date(d.creado).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+      div.innerHTML = avatar + '<div class="datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>Registro: ' + registro + ' · ' + estadoTxt + '</small></div>';
+      if(esYo){ var sp = document.createElement('span'); sp.className = 'chip rojo'; sp.textContent = '👑 Tú (admin)'; div.appendChild(sp); }
+      else {
+        var b = document.createElement('button');
+        b.className = 'btn ' + (bloq ? 'gris' : 'peligro') + ' chico';
+        b.textContent = bloq ? '✅ Desbloquear' : '🚫 Bloquear';
+        b.addEventListener('click', function(){
+          if(!confirm(bloq ? '¿Readmitir a ' + (d.correo || 'este usuario') + '?' : '¿Bloquear a ' + (d.correo || 'este usuario') + '? Saldrá de la página al momento.')) return;
+          b.disabled = true; b.textContent = 'Un momento…';
+          var op = bloq ? db.collection('bloqueos').doc(uid).delete()
+                        : db.collection('bloqueos').doc(uid).set({ correo: d.correo || '', nombre: d.nombre || '', fecha: Date.now() });
+          op.then(function(){ registrarActividad((bloq ? 'Readmitió al usuario ' : 'Bloqueó al usuario ') + (d.correo || uid)); cargarUsuarios(); })
+            .catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
+        });
+        div.appendChild(b);
+      }
+      zu.appendChild(div);
+    });
+  }).catch(function(){ ze.innerHTML = '<p class="ayuda">No se pudieron cargar los usuarios.</p>'; zu.innerHTML = ''; });
+}
+$('usu-refrescar').addEventListener('click', cargarUsuarios);
+
+/* ---------- soporte ---------- */
+function cargarSoporte(){
+  var z = $('lista-soporte'); z.innerHTML = '<p class="ayuda">Cargando…</p>';
+  db.collection('soporte').orderBy('fecha', 'desc').limit(50).get().then(function(snap){
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no hay mensajes de soporte.</p>'; return; }
+    z.innerHTML = '';
+    snap.forEach(function(doc){
+      var d = doc.data(), id = doc.id;
+      var div = document.createElement('div');
+      div.style.cssText = 'border:1px solid var(--linea);border-radius:14px;padding:.9rem;margin-top:.7rem;background:#0c0c0c';
+      var estadoChip = d.estado === 'resuelto' ? '<span class="chip">✅ Resuelto</span>' : '<span class="chip rojo">⏳ Pendiente</span>';
+      div.innerHTML = '<b>' + esc(d.nombre || 'Sin nombre') + '</b> · ' + esc(d.app || '') + ' ' + estadoChip +
+        '<small style="color:var(--suave);display:block">' + esc(d.correo || '') + ' · ' + (d.fecha ? new Date(d.fecha).toLocaleString('es') : '') + '</small>' +
+        '<div style="margin:.5rem 0">' + esc(d.mensaje || '') + '</div>' +
+        (d.respuesta ? '<div style="border-left:3px solid var(--rojo);padding:.3rem .7rem;color:var(--suave)">↩️ Tu respuesta: ' + esc(d.respuesta) + '</div>' : '') +
+        '<label>Responder</label><textarea id="resp-' + id + '" placeholder="Escribe tu respuesta…">' + esc(d.respuesta || '') + '</textarea>' +
+        '<div class="acciones"><button class="btn chico" data-resp="' + id + '">↩️ Guardar respuesta</button>' +
+        '<button class="btn gris chico" data-estado="' + id + '">' + (d.estado === 'resuelto' ? '⏳ Marcar pendiente' : '✅ Marcar resuelto') + '</button>' +
+        '<button class="btn peligro chico" data-borrar-sop="' + id + '">🗑 Eliminar</button></div>';
+      z.appendChild(div);
+    });
+    z.querySelectorAll('[data-resp]').forEach(function(b){ b.addEventListener('click', function(){ var id = b.getAttribute('data-resp'); var txt = document.getElementById('resp-' + id).value.trim(); db.collection('soporte').doc(id).set({ respuesta: txt }, { merge: true }).then(function(){ registrarActividad('Respondió un mensaje de soporte'); cargarSoporte(); }); }); });
+    z.querySelectorAll('[data-estado]').forEach(function(b){ b.addEventListener('click', function(){ var id = b.getAttribute('data-estado'); db.collection('soporte').doc(id).get().then(function(doc){ var nuevo = doc.data().estado === 'resuelto' ? 'pendiente' : 'resuelto'; return db.collection('soporte').doc(id).set({ estado: nuevo }, { merge: true }); }).then(cargarSoporte); }); });
+    z.querySelectorAll('[data-borrar-sop]').forEach(function(b){ b.addEventListener('click', function(){ if(!confirm('¿Eliminar este mensaje de soporte?')) return; db.collection('soporte').doc(b.getAttribute('data-borrar-sop')).delete().then(cargarSoporte); }); });
+  }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar los mensajes.</p>'; });
+}
+$('sop-refrescar').addEventListener('click', cargarSoporte);
+
+/* ---------- estadísticas ---------- */
+function barras(canvas, etiquetas, valores, color){
+  var ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  var max = Math.max.apply(null, valores.concat([1]));
+  var n = valores.length, ancho = W / Math.max(n, 1);
+  ctx.fillStyle = color;
+  valores.forEach(function(v, i){
+    var h = Math.round((H - 40) * v / max);
+    ctx.fillRect(i * ancho + ancho * 0.22, H - 22 - h, ancho * 0.56, h);
+    ctx.fillStyle = '#f5f5f5'; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(String(v), i * ancho + ancho / 2, H - 28 - h);
+    ctx.fillStyle = '#a8a8a8';
+    ctx.fillText(etiquetas[i] || '', i * ancho + ancho / 2, H - 6);
+    ctx.fillStyle = color;
+  });
+}
+function cargarStats(){
+  descargasGithub();
+  var repos = [['retumbero-rd', 'Retumbón RD'], ['cablelink-rd', 'CableLink RD'], ['App', 'Stickers con Audio'], ['Car-audio-', 'Car Audio DSP Pro']];
+  Promise.all(repos.map(function(p){
+    return fetch('https://api.github.com/repos/luismiguel38338-cmd/' + p[0] + '/releases?per_page=100').then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rels){ var n = 0; (rels || []).forEach(function(rel){ (rel.assets || []).forEach(function(a){ n += a.download_count || 0; }); }); return [p[1], n]; }).catch(function(){ return [p[1], 0]; });
+  })).then(function(filas){
+    var total = filas.reduce(function(a, f){ return a + f[1]; }, 0);
+    $('stats-github').innerHTML = filas.map(function(f){ return '<div class="item"><div class="datos"><b>' + esc(f[0]) + '</b></div><span class="chip">' + f[1] + ' descargas</span></div>'; }).join('') +
+      '<div class="item"><div class="datos"><b>TOTAL verificado por GitHub</b></div><span class="chip rojo">' + total + ' descargas</span></div>';
+  });
+  db.collection('estadisticas').get().then(function(snap){
+    var dias = [];
+    snap.forEach(function(doc){ dias.push({ dia: doc.id, visitas: (doc.data().visitas || 0), clics: (doc.data().clics || 0) }); });
+    dias.sort(function(a, b){ return a.dia < b.dia ? -1 : 1; });
+    dias = dias.slice(-14);
+    barras($('graf-visitas'), dias.map(function(d){ return d.dia.slice(5); }), dias.map(function(d){ return d.visitas; }), '#e10600');
+    $('stats-dias').innerHTML = dias.length ? dias.map(function(d){ return '<div class="item"><div class="datos"><b>' + esc(d.dia) + '</b></div><span class="chip">' + d.visitas + ' visitas</span><span class="chip">' + d.clics + ' clics de descarga</span></div>'; }).join('') : '<p class="ayuda">Todavía no hay visitas registradas.</p>';
+  }).catch(function(){});
+  db.collection('usuarios').get().then(function(snap){
+    var porDia = {};
+    snap.forEach(function(doc){ var c = doc.data().creado; if(c){ var dia = new Date(c).toISOString().slice(0, 10); porDia[dia] = (porDia[dia] || 0) + 1; } });
+    var dias = Object.keys(porDia).sort().slice(-14);
+    barras($('graf-registros'), dias.map(function(d){ return d.slice(5); }), dias.map(function(d){ return porDia[d]; }), '#ff2a1f');
+  }).catch(function(){});
+}
+
+/* ---------- notificaciones (avisos) ---------- */
+var ICONOS_AVISO = { general: '📣', actualizacion: '🔔', lanzamiento: '🚀', mantenimiento: '🛠️', importante: '⚠️' };
+$('n-enviar').addEventListener('click', function(){
+  var titulo = $('n-titulo').value.trim(), texto = $('n-texto').value.trim(), tipo = $('n-tipo').value;
+  if(!titulo && !texto){ alert('Escribe al menos un título o un mensaje.'); return; }
+  db.collection('avisos').add({ titulo: titulo, texto: texto, tipo: tipo, fecha: Date.now(), correo: YO ? YO.email : '' }).then(function(){
+    $('n-titulo').value = ''; $('n-texto').value = '';
+    registrarActividad('Envió una notificación a los usuarios: ' + (titulo || texto.slice(0, 40)));
+    cargarAvisos();
+  });
+});
+function cargarAvisos(){
+  var z = $('lista-avisos'); z.innerHTML = '<p class="ayuda">Cargando…</p>';
+  db.collection('avisos').orderBy('fecha', 'desc').limit(20).get().then(function(snap){
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no has enviado notificaciones.</p>'; return; }
+    z.innerHTML = '';
+    snap.forEach(function(doc){
+      var d = doc.data();
+      var div = document.createElement('div'); div.className = 'item';
+      div.innerHTML = '<div class="datos"><b>' + (ICONOS_AVISO[d.tipo] || '📣') + ' ' + esc(d.titulo || d.texto || '') + '</b><small>' + hace(d.fecha) + '</small></div>';
+      var b = document.createElement('button'); b.className = 'btn peligro chico'; b.textContent = '🗑';
+      b.addEventListener('click', function(){ if(confirm('¿Eliminar esta notificación?')) db.collection('avisos').doc(doc.id).delete().then(cargarAvisos); });
+      div.appendChild(b); z.appendChild(div);
+    });
+  }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar las notificaciones.</p>'; });
+}
+</script>
+</body>
+</html>

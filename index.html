@@ -519,6 +519,8 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <button class="btn gris" data-cerrar-soporte>Cerrar</button>
     </div>
     <p class="estado" id="s-estado"></p>
+    <h4 style="margin-top:1rem">📨 Mis mensajes</h4>
+    <div id="mis-mensajes"><p class="ayuda">Aquí verás tus mensajes y las respuestas del dueño.</p></div>
   </div>
 </div>
 
@@ -553,21 +555,6 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
   </div>
 </div>
 
-<!-- Acceso al panel -->
-<div class="modal" id="modal-clave">
-  <div class="hoja">
-    <h3>🔒 Panel de control</h3>
-    <p class="ayuda" id="clave-ayuda">Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.</p>
-    <label for="pin">Clave de dueño</label>
-    <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="Tu clave">
-    <div class="acciones-panel">
-      <button class="btn" id="entrar">Entrar</button>
-      <button class="btn gris" data-cerrar>Cerrar</button>
-    </div>
-    <p class="estado" id="clave-estado"></p>
-  </div>
-</div>
-
 <!-- Panel de control del dueño -->
 <div class="modal" id="modal-panel">
   <div class="hoja">
@@ -578,7 +565,6 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <button data-tab="anuncio">📣 Anuncio</button>
       <button data-tab="act">🔔 Actualizaciones</button>
       <button data-tab="stats">📊 Descargas</button>
-      <button data-tab="llave">🔑 Llave</button>
       <button data-tab="soporte">📥 Soporte</button>
       <button data-tab="usuarios">👥 Usuarios</button>
     </div>
@@ -618,13 +604,6 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <div class="acciones-panel"><button class="btn gris" id="refrescar-stats">↻ Actualizar datos</button></div>
     </div>
 
-    <div class="tab-pag" id="tab-llave">
-      <h4>🔑 Llave de guardado (GitHub)</h4>
-      <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Es opcional: sin llave, al guardar se descarga el archivo del tablero y tu asistente lo publica por ti.</p>
-      <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
-      <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
-      <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
-    </div>
 
     <div class="tab-pag" id="tab-soporte">
       <h4>📥 Mensajes de soporte recibidos</h4>
@@ -648,6 +627,7 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <button class="btn gris" id="ver-pagina">Ver la página</button>
       <button class="btn gris" id="copiar-enlace">📋 Copiar enlace</button>
       <button class="btn gris" id="ir-usuarios">👥 Usuarios en la página</button>
+      <a class="btn gris" href="admin.html" style="text-decoration:none">🎛️ Master Control Center</a>
       <button class="btn peligro" id="salir">Salir del panel</button>
     </div>
     <p class="estado" id="panel-estado"></p>
@@ -656,7 +636,7 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
 
 <script>
 var REPO = 'luismiguel38338-cmd/lanzamientos-lm-produce';
-var CONFIG_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/config.json';
+var CONFIG_URL = 'config.json';
 
 var DEFECTO = {
   anuncio: '',
@@ -686,12 +666,52 @@ function fechaLarga(iso){
   }catch(e){ return iso; }
 }
 
+/* ---------- aplicaciones desde la configuración del panel ---------- */
+var ICONOS_APP = { 'retumbero-rd': '🔊', 'cablelink-rd': '🔌', 'App': '🎵', 'Car-audio-': '🚗' };
+function pintarAplicaciones(){
+  if(!Array.isArray(CFG.aplicaciones) || !CFG.aplicaciones.length) return;
+  var disp = document.querySelector('#disponibles .tarjetas');
+  var todas = document.querySelector('#apps .tarjetas');
+  var visibles = CFG.aplicaciones.filter(function(a){ return a.estado === 'disponible' || a.estado === 'beta'; });
+  if(disp && visibles.length){
+    disp.innerHTML = visibles.map(function(a){
+      var gh = a.github || ('https://github.com/luismiguel38338-cmd/' + (a.repo || ''));
+      var baja = a.apk || (gh + '/releases/latest');
+      var chipTxt = a.estado === 'beta' ? 'En pruebas · Beta' : (a.version ? esc(a.version) : 'Disponible');
+      return '<article class="tarjeta reveal visible" data-repo="' + esc(a.repo || '') + '">' +
+        '<div class="icono">' + (ICONOS_APP[a.repo] || '📱') + '</div>' +
+        '<h3>' + esc(a.nombre || '') + (a.destacada ? ' ⭐' : '') + '</h3>' +
+        '<span class="chip rojo js-version">' + chipTxt + '</span>' +
+        '<span class="chip nuevo js-nuevo" style="display:none"></span>' +
+        '<p>' + esc(a.descripcion || '') + '</p>' +
+        '<div class="acciones"><a class="btn chico js-download" href="' + esc(baja) + '" target="_blank" rel="noopener">Descargar</a>' +
+        '<a class="enlace" href="' + esc(gh) + '" target="_blank" rel="noopener">Repositorio</a></div></article>';
+    }).join('');
+  }
+  var noSusp = CFG.aplicaciones.filter(function(a){ return a.estado !== 'suspendida'; });
+  if(todas && noSusp.length){
+    todas.innerHTML = noSusp.map(function(a){
+      var gh = a.github || ('https://github.com/luismiguel38338-cmd/' + (a.repo || ''));
+      return '<article class="tarjeta app reveal visible"><h3>' + esc(a.nombre || '') + '</h3><p>' + esc(a.descripcion || '') + '</p>' +
+        '<div class="acciones"><a class="enlace" href="' + esc(gh) + '" target="_blank" rel="noopener">Repositorio</a></div></article>';
+    }).join('');
+  }
+  if(typeof versionesEnVivo === 'function') versionesEnVivo();
+}
+
 /* ---------- render público ---------- */
 var destinoTs = 0;
 function aplicarConfig(){
-  // anuncio
+  // anuncio (el programado manda mientras está dentro de su ventana)
   var an = document.getElementById('anuncio');
-  if(CFG.anuncio && CFG.anuncio.trim()){ an.textContent = CFG.anuncio; an.classList.add('visible'); } else { an.classList.remove('visible'); }
+  var textoAnuncio = (CFG.anuncio || '').trim();
+  var ap = CFG.anuncioProgramado || {};
+  if(ap.activo && ap.texto && ap.desde && ap.hasta){
+    var ahoraMs = Date.now();
+    if(ahoraMs >= new Date(ap.desde).getTime() && ahoraMs <= new Date(ap.hasta).getTime()) textoAnuncio = ap.texto;
+  }
+  if(textoAnuncio){ an.textContent = textoAnuncio; an.classList.add('visible'); } else { an.classList.remove('visible'); }
+  pintarAplicaciones();
   // destacado
   var d = CFG.destacado || DEFECTO.destacado;
   var partes = d.app.split(' ');
@@ -847,21 +867,18 @@ $('menu-compartir').addEventListener('click', function(){ cerrarMenu(); var c = 
 /* ================= PANEL DE CONTROL ================= */
 function abrir(id){ $(id).classList.add('abierto'); }
 function cerrar(id){ $(id).classList.remove('abierto'); }
-document.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-clave'); }); });
+document.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-panel'); }); });
 
-var CLAVE_DUENO = '2020';
+/* El panel solo se abre si el SERVIDOR confirma que la cuenta es la del administrador (por UID). */
 $('abrir-control').addEventListener('click', function(){
-  $('clave-estado').textContent = '';
-  $('clave-ayuda').textContent = 'Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.';
-  $('pin').value = '';
-  abrir('modal-clave');
-});
-$('entrar').addEventListener('click', function(){
-  var pin = $('pin').value.trim();
-  if(pin !== CLAVE_DUENO && pin !== localStorage.getItem('lmp_pin')){
-    $('clave-estado').textContent = 'Clave incorrecta.'; $('clave-estado').className = 'estado error'; return;
-  }
-  cerrar('modal-clave'); llenarPanel(); abrir('modal-panel');
+  var u = window.LM_USER;
+  if(!u){ alert('Inicia sesión primero.'); return; }
+  u.getIdToken().then(function(t){
+    return fetch('/api/admin/me', { headers: { 'Authorization': 'Bearer ' + t } });
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.admin){ llenarPanel(); abrir('modal-panel'); }
+    else { alert('⛔ Acceso denegado: el servidor no reconoce tu cuenta como administradora.'); }
+  }).catch(function(){ alert('No se pudo verificar tu acceso con el servidor. Revisa tu conexión.'); });
 });
 
 function fechaInput(iso){
@@ -876,7 +893,6 @@ function llenarPanel(){
   $('f-dest-repo').value = CFG.destacado.repo || '';
   $('f-dest-titulo').value = CFG.destacado.titulo || '';
   $('f-dest-fecha').value = fechaInput(CFG.destacado.fecha);
-  $('f-token').value = localStorage.getItem('lmp_token') || '';
   dibujarLanz(); dibujarAct();
   $('panel-estado').textContent = '';
 }
@@ -931,47 +947,21 @@ $('agregar-lanz').addEventListener('click', function(){
 $('ver-pagina').addEventListener('click', function(){ leerPanel(); aplicarConfig(); cerrar('modal-panel'); window.scrollTo({top:0, behavior:'smooth'}); });
 $('salir').addEventListener('click', function(){ cerrar('modal-panel'); });
 
-function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
-function bajarArchivo(){
-  var blob = new Blob([JSON.stringify(CFG, null, 2)], {type:'application/json'});
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'config.json'; a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-}
+/* Guardar = el servidor verifica tu UID y publica. Sin token válido de administrador, el servidor rechaza. */
 $('guardar').addEventListener('click', function(){
   leerPanel();
-  CFG.actualizado = new Date().toISOString();
-  var token = $('f-token').value.trim();
   var est = $('panel-estado');
-  if(!token){
-    // Sin llave: se descarga el archivo del tablero para que el dueño se lo envíe a su asistente y él lo publique.
-    bajarArchivo();
-    aplicarConfig();
-    est.textContent = '✅ Tus cambios están aplicados aquí y se descargó el archivo config.json. Envíale ese archivo a tu asistente por el chat y él lo publica en tu página en 1 minuto. (Si algún día quieres que se publique solo, tu asistente conecta tu llave en la pestaña 🔑 Llave.)';
-    est.className = 'estado ok';
-    return;
-  }
-  if($('f-recordar').checked) localStorage.setItem('lmp_token', token); else localStorage.removeItem('lmp_token');
-  est.textContent = 'Guardando en tu GitHub…'; est.className = 'estado';
-  var api = 'https://api.github.com/repos/' + REPO + '/contents/config.json';
-  var cab = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
-  fetch(api, { headers: cab })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(actual){
-      var cuerpo = { message: 'Panel de control: actualización de lanzamientos', content: b64utf8(JSON.stringify(CFG, null, 2)) };
-      if(actual && actual.sha) cuerpo.sha = actual.sha;
-      return fetch(api, { method: 'PUT', headers: cab, body: JSON.stringify(cuerpo) });
-    })
-    .then(function(r){
-      if(r.ok){ localStorage.setItem('lmp_visto', CFG.actualizado || ''); est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos, y los usuarios lo verán en la campana de notificaciones.'; est.className = 'estado ok'; aplicarConfig(); }
-      else {
-        localStorage.removeItem('lmp_token'); $('f-token').value = '';
-        bajarArchivo(); aplicarConfig();
-        est.textContent = 'Esa llave no le sirve a este repositorio, así que la borré pa\' que no te estorbe. Sin llave igual funciona: se descargó tu archivo config.json con los cambios — envíaselo a tu asistente por el chat y él lo publica en 1 minuto.';
-        est.className = 'estado ok';
-      }
-    })
-    .catch(function(){ est.textContent = 'No se pudo conectar con GitHub. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+  var u = window.LM_USER;
+  if(!u){ est.textContent = 'Inicia sesión para guardar.'; est.className = 'estado error'; return; }
+  est.textContent = 'Guardando en el servidor…'; est.className = 'estado';
+  u.getIdToken().then(function(t){
+    return fetch('/api/admin/config', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(CFG) });
+  }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+  .then(function(res){
+    if(res.ok){ est.textContent = '✅ Guardado y publicado por el servidor. La página pública se actualiza en 1–2 minutos para todos.'; est.className = 'estado ok'; aplicarConfig(); }
+    else { est.textContent = '⛔ El servidor rechazó el guardado: ' + (res.d.error || 'error') + '.'; est.className = 'estado error'; }
+  })
+  .catch(function(){ est.textContent = 'No se pudo contactar el servidor. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
 });
 
 
@@ -1116,6 +1106,12 @@ if(btnIrUsu) btnIrUsu.addEventListener('click', function(){ var t = document.que
 var btnStats = document.getElementById('refrescar-stats');
 if(btnStats) btnStats.addEventListener('click', cargarStats);
 
+/* ---------- clics de descarga (estadísticas) ---------- */
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('.js-download') : null;
+  if(a && window.LM_CLIC) window.LM_CLIC();
+});
+
 /* ---------- instalar como app ---------- */
 window.__instalarPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__instalarPrompt = e; });
@@ -1132,6 +1128,7 @@ function construirNotis(){
     var a = CFG.actualizaciones[repo];
     if(a && a.salio) items.push({ id: 'act-' + repo + '-' + a.version, txt: '🔔 ¡Actualización ' + (a.version || '') + ' de ' + (NOMBRES_REPO[repo] || repo) + '!', det: 'Ya disponible para descargar' });
   });
+  if(window.LM_AVISOS && window.LM_AVISOS.length) items = items.concat(window.LM_AVISOS);
   var leidas = [];
   try { leidas = JSON.parse(localStorage.getItem('lm_notis') || '[]'); } catch(e) {}
   var nuevas = items.filter(function(i){ return leidas.indexOf(i.id) < 0; });
@@ -1152,8 +1149,10 @@ function construirNotis(){
   };
 }
 
+window.LM_PINTAR_NOTIS = construirNotis;
+
 /* ---------- soporte: llega al panel del dueño (y copia al correo) ---------- */
-$('abrir-soporte').addEventListener('click', function(){ $('s-estado').textContent = ''; abrir('modal-soporte'); });
+$('abrir-soporte').addEventListener('click', function(){ $('s-estado').textContent = ''; abrir('modal-soporte'); if(window.LM_MIS_MENSAJES) window.LM_MIS_MENSAJES(); });
 document.querySelectorAll('[data-cerrar-soporte]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-soporte'); }); });
 $('s-enviar').addEventListener('click', function(){
   var nombre = $('s-nombre').value.trim(), tema = $('s-tema').value, msg = $('s-mensaje').value.trim();
@@ -1167,7 +1166,7 @@ $('s-enviar').addEventListener('click', function(){
     });
   }
   function listo(){ est.textContent = '✅ Tu duda fue enviada. El dueño la verá en su panel. ¡Gracias por escribir!'; est.className = 'estado ok'; $('s-mensaje').value = ''; }
-  var datosSop = { nombre: nombre, app: tema, mensaje: msg, correo: (window.LM_USER && window.LM_USER.email) || '', fecha: new Date().toISOString() };
+  var datosSop = { nombre: nombre, app: tema, mensaje: msg, correo: (window.LM_USER && window.LM_USER.email) || '', fecha: new Date().toISOString(), estado: 'pendiente', respuesta: '' };
   if(window.LM_SOPORTE){
     window.LM_SOPORTE(datosSop)
       .then(function(){ alCorreo().catch(function(){}); listo(); })
@@ -1360,11 +1359,49 @@ $('s-enviar').addEventListener('click', function(){
 
   /* ---------- presencia en tiempo real y bloqueo del administrador ---------- */
   var latido = null, dejarDeVigilar = null, uidActivo = null;
+  function diaHoy(){ return new Date().toISOString().slice(0, 10); }
+  window.LM_CLIC = function(){
+    db.collection('estadisticas').doc(diaHoy()).set({ clics: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
+  };
+  window.LM_MIS_MENSAJES = function(){
+    var z = $a('mis-mensajes'); if(!z) return;
+    var u = auth.currentUser; if(!u){ z.innerHTML = '<p class="ayuda">Inicia sesión para ver tus mensajes.</p>'; return; }
+    z.innerHTML = '<p class="ayuda">Cargando…</p>';
+    db.collection('soporte').where('correo', '==', u.email).orderBy('fecha', 'desc').limit(10).get().then(function(snap){
+      if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no has enviado mensajes.</p>'; return; }
+      z.innerHTML = '';
+      snap.forEach(function(doc){
+        var d = doc.data();
+        var div = document.createElement('div'); div.className = 'usu-item';
+        var estadoTxt = d.estado === 'resuelto' ? '✅ Resuelto' : '⏳ Pendiente';
+        div.innerHTML = '<div class="usu-datos"><b>' + (d.app || 'Soporte') + ' · ' + estadoTxt + '</b><small>' + String(d.mensaje || '') + '</small>' +
+          (d.respuesta ? '<small>↩️ Respuesta del dueño: ' + String(d.respuesta) + '</small>' : '') + '</div>';
+        z.appendChild(div);
+      });
+    }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar tus mensajes.</p>'; });
+  };
+  function cargarAvisos(){
+    var ICONOS = { general: '📣', actualizacion: '🔔', lanzamiento: '🚀', mantenimiento: '🛠️', importante: '⚠️' };
+    db.collection('avisos').orderBy('fecha', 'desc').limit(10).get().then(function(snap){
+      var arr = [];
+      snap.forEach(function(doc){
+        var d = doc.data();
+        arr.push({ id: 'aviso-' + doc.id, txt: (ICONOS[d.tipo] || '📣') + ' ' + (d.titulo || d.texto || ''), det: d.texto && d.titulo ? d.texto : 'Aviso de LM Produce' });
+      });
+      window.LM_AVISOS = arr;
+      if(window.LM_PINTAR_NOTIS) window.LM_PINTAR_NOTIS();
+    }).catch(function(){});
+  }
   function vigilarSesion(user){
     if(uidActivo === user.uid) return;
     uidActivo = user.uid;
     var datos = { nombre: user.displayName || (user.email || '').split('@')[0], correo: user.email || '', ultimoAcceso: Date.now() };
-    db.collection('usuarios').doc(user.uid).set(datos, { merge: true }).catch(function(){});
+    db.collection('usuarios').doc(user.uid).get().then(function(doc){
+      if(!doc.exists){ var con = Object.assign({}, datos); con.creado = Date.now(); return db.collection('usuarios').doc(user.uid).set(con, { merge: true }); }
+      return db.collection('usuarios').doc(user.uid).set(datos, { merge: true });
+    }).catch(function(){});
+    db.collection('estadisticas').doc(diaHoy()).set({ visitas: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
+    cargarAvisos();
     function pulso(){ db.collection('presencia').doc(user.uid).set({ nombre: datos.nombre, correo: datos.correo, t: Date.now() }).catch(function(){}); }
     pulso();
     if(latido) clearInterval(latido);
