@@ -311,6 +311,14 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 #sin-servicio h1 span{color:var(--rojo)}
 #sin-servicio p{color:var(--muted);font-size:.98rem}
 #sin-servicio .btn{margin-top:1.3rem}
+/* ---------- pantalla de bienvenida ---------- */
+#bienvenida{position:fixed;inset:0;z-index:160;background:radial-gradient(120% 90% at 50% 0%,#20060a 0%,#050505 60%);display:none;align-items:center;justify-content:center;padding:1.2rem}
+#bienvenida.visible{display:flex}
+#bienvenida .caja{text-align:center;max-width:430px;animation:bienvSube .5s ease}
+@keyframes bienvSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#bienvenida .logo{font-size:1rem;letter-spacing:.35em;color:var(--rojo);font-weight:800}
+#bienvenida h1{font-size:2rem;margin:.7rem 0 .3rem;color:#fff}
+#bienvenida p{color:var(--muted)}
 </style>
 </head>
 <body class="bloqueado">
@@ -323,6 +331,15 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
     <p>Tu acceso a esta página fue retirado por el administrador.</p>
     <p>Si piensas que es un error, contacta a LM Produce.</p>
     <button class="btn gris" id="ss-salir">Cerrar sesión</button>
+  </div>
+</div>
+<!-- BIENVENIDA: se muestra al entrar, una vez por sesión -->
+<div id="bienvenida">
+  <div class="caja">
+    <div class="logo">LM PRODUCE</div>
+    <h1 id="bienv-titulo">¡Bienvenido!</h1>
+    <p>Estás en la página oficial de lanzamientos de LM Produce: aplicaciones, novedades y descargas.</p>
+    <button class="btn" id="bienv-entrar">Entrar →</button>
   </div>
 </div>
 <div class="puerta" id="puerta">
@@ -393,7 +410,17 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 
   <div class="marquesina" aria-hidden="true"><div class="pista" id="pista"></div></div>
 
-  <section class="seccion" id="lanzamientos-sec">
+  <section class="seccion" id="zona-formulario" style="display:none">
+  <div class="tarjeta" style="max-width:640px;margin:0 auto">
+    <h3 id="form-titulo">📝 Formulario</h3>
+    <p class="ayuda">El dueño de la página quiere tu respuesta. Es rápido:</p>
+    <div id="form-campos"></div>
+    <div class="acciones-panel"><button class="btn" id="form-enviar">Enviar respuestas</button></div>
+    <p class="estado" id="form-estado"></p>
+  </div>
+</section>
+
+<section class="seccion" id="lanzamientos-sec">
     <h2 class="reveal">Tablero de <span class="rojo">lanzamientos</span></h2>
     <p class="sub reveal">Los lanzamientos que el dueño anuncia desde su panel de control, en el orden en que él los pone.</p>
     <div class="tarjetas" id="tablero">
@@ -588,6 +615,7 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
       <button data-tab="stats">📊 Descargas</button>
       <button data-tab="soporte">📥 Soporte</button>
       <button data-tab="usuarios">👥 Usuarios</button>
+      <button data-tab="forms">📝 Formularios</button>
     </div>
 
     <div class="tab-pag activa" id="tab-lanz">
@@ -611,6 +639,15 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
       <label for="f-anuncio">Texto del anuncio (déjalo vacío para no mostrar ninguno)</label>
       <input type="text" id="f-anuncio" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
       <p class="ayuda">El anuncio se ve arriba de todo en la página, con fondo rojo, para todos los usuarios.</p>
+      <h4>⚡ Comunicados en 1 clic</h4>
+      <p class="ayuda">Toca uno y se publica al momento en la barra roja de la página:</p>
+      <div class="acciones-panel" style="flex-wrap:wrap;gap:.5rem">
+        <button class="btn gris" data-comunicado="🚀 ¡Nuevo lanzamiento disponible! Entra y descúbrelo ahora.">🚀 Nuevo lanzamiento</button>
+        <button class="btn gris" data-comunicado="🔔 ¡Nueva actualización disponible! Revisa la sección «Ya disponibles».">🔔 Nueva actualización</button>
+        <button class="btn gris" data-comunicado="🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!">🛠️ Mantenimiento</button>
+        <button class="btn gris" data-comunicado="🎉 ¡Bienvenidos a LM Produce! Gracias por ser parte de esta comunidad.">🎉 Bienvenida</button>
+        <button class="btn gris" data-comunicado="">🧹 Quitar anuncio</button>
+      </div>
     </div>
 
     <div class="tab-pag" id="tab-act">
@@ -641,6 +678,27 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
       <h4>👥 Todos los usuarios</h4>
       <div id="lista-usuarios"><p class="ayuda">Cargando…</p></div>
       <div class="acciones-panel"><button class="btn gris" id="refrescar-usuarios">🔄 Actualizar lista</button></div>
+    </div>
+
+    <div class="tab-pag" id="tab-forms">
+      <h4>📝 Formularios para tus usuarios</h4>
+      <p class="ayuda">Crea un formulario y publícalo con un clic: les aparecerá en la página para que lo llenen, y las respuestas te llegan aquí mismo.</p>
+      <label for="f-form-titulo">Título del formulario</label>
+      <input type="text" id="f-form-titulo" placeholder="Ej.: ¿Qué aplicación quieres que haga?">
+      <label for="f-form-p1">Pregunta 1</label>
+      <input type="text" id="f-form-p1" placeholder="Ej.: ¿Qué app te gustaría que creara?">
+      <label for="f-form-p2">Pregunta 2 (opcional)</label>
+      <input type="text" id="f-form-p2">
+      <label for="f-form-p3">Pregunta 3 (opcional)</label>
+      <input type="text" id="f-form-p3">
+      <div class="acciones-panel">
+        <button class="btn" id="form-publicar">📣 Publicar formulario</button>
+        <button class="btn gris" id="form-cerrar">Cerrar el formulario activo</button>
+      </div>
+      <p class="estado" id="form-panel-estado"></p>
+      <h4>📥 Respuestas recibidas</h4>
+      <div id="lista-respuestas"><p class="ayuda">Cargando…</p></div>
+      <div class="acciones-panel"><button class="btn gris" id="refrescar-respuestas">🔄 Actualizar respuestas</button></div>
     </div>
 
     <div class="acciones-panel">
@@ -1010,8 +1068,94 @@ document.querySelectorAll('[data-tab]').forEach(function(b){
     if(b.getAttribute('data-tab') === 'stats') cargarStats();
     if(b.getAttribute('data-tab') === 'soporte') cargarSoporte();
     if(b.getAttribute('data-tab') === 'usuarios') cargarUsuarios();
+    if(b.getAttribute('data-tab') === 'forms') cargarRespuestas();
   });
 });
+
+/* ---------- comunicados en 1 clic ---------- */
+document.querySelectorAll('[data-comunicado]').forEach(function(b){
+  b.addEventListener('click', function(){ $('f-anuncio').value = b.getAttribute('data-comunicado'); $('guardar').click(); });
+});
+
+/* ---------- formulario del dueño para los usuarios (página) ---------- */
+var FORM_ACTUAL = null;
+function cargarFormulario(){
+  var zona = $('zona-formulario'); if(!zona || !window.LM_FORM_ACTIVO) return;
+  window.LM_FORM_ACTIVO().then(function(f){
+    if(!f){ zona.style.display = 'none'; return; }
+    try { if(localStorage.getItem('lm_form_' + f.id)){ zona.style.display = 'none'; return; } } catch(e){}
+    FORM_ACTUAL = f;
+    $('form-titulo').textContent = '📝 ' + (f.titulo || 'Formulario');
+    var c = $('form-campos'); c.innerHTML = '';
+    (f.preguntas || []).forEach(function(p, i){
+      var d = document.createElement('div');
+      var lab = document.createElement('label'); lab.textContent = p; d.appendChild(lab);
+      var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'form-p' + i; inp.placeholder = 'Tu respuesta';
+      d.appendChild(inp); c.appendChild(d);
+    });
+    zona.style.display = '';
+  }).catch(function(){});
+}
+window.LM_CARGAR_FORMULARIO = cargarFormulario;
+var btnFormEnviar = $('form-enviar');
+if(btnFormEnviar) btnFormEnviar.addEventListener('click', function(){
+  if(!FORM_ACTUAL || !window.LM_FORM_ENVIAR) return;
+  var u = window.LM_USER; var resp = {};
+  (FORM_ACTUAL.preguntas || []).forEach(function(p, i){ var el = $('form-p' + i); resp[p] = el ? el.value.trim() : ''; });
+  var est = $('form-estado');
+  window.LM_FORM_ENVIAR({ formId: FORM_ACTUAL.id, titulo: FORM_ACTUAL.titulo || '', uid: u ? u.uid : '', correo: u ? (u.email || '') : '', nombre: u ? (u.displayName || '') : '', respuestas: resp, fecha: Date.now() })
+    .then(function(){ try { localStorage.setItem('lm_form_' + FORM_ACTUAL.id, '1'); } catch(e){} $('zona-formulario').style.display = 'none'; alert('✅ ¡Gracias! Tus respuestas fueron enviadas.'); })
+    .catch(function(){ est.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'; est.className = 'estado error'; });
+});
+
+/* ---------- formularios (panel del dueño) ---------- */
+function cargarRespuestas(){
+  var z = $('lista-respuestas'); if(!z) return;
+  if(!window.LM_RESPUESTAS){ z.innerHTML = '<p class="ayuda">Inicia sesión con tu cuenta de dueño.</p>'; return; }
+  window.LM_RESPUESTAS().then(function(snap){
+    if(snap.empty){ z.innerHTML = '<p class="ayuda">Todavía no hay respuestas.</p>'; return; }
+    var h = '';
+    snap.forEach(function(doc){
+      var d = doc.data(); var f = d.fecha ? new Date(d.fecha).toLocaleString('es') : '';
+      h += '<div class="lanz-item"><strong>' + esc(d.nombre || d.correo || 'Usuario') + '</strong> <span class="ayuda">' + esc(f) + '</span>';
+      var r = d.respuestas || {};
+      Object.keys(r).forEach(function(k){ h += '<div><span class="ayuda">' + esc(k) + ':</span> ' + esc(r[k] || '—') + '</div>'; });
+      h += '</div>';
+    });
+    z.innerHTML = h;
+  }).catch(function(){ z.innerHTML = '<p class="ayuda">No se pudieron cargar las respuestas.</p>'; });
+}
+var btnFormPub = $('form-publicar');
+if(btnFormPub) btnFormPub.addEventListener('click', function(){
+  var est = $('form-panel-estado');
+  var titulo = $('f-form-titulo').value.trim();
+  var ps = [$('f-form-p1').value.trim(), $('f-form-p2').value.trim(), $('f-form-p3').value.trim()].filter(Boolean);
+  if(!titulo || !ps.length){ est.textContent = 'Escribe el título y al menos la pregunta 1.'; est.className = 'estado error'; return; }
+  if(!window.LM_FORM_CREAR){ est.textContent = 'Inicia sesión con tu cuenta de dueño.'; est.className = 'estado error'; return; }
+  est.textContent = 'Publicando…'; est.className = 'estado';
+  window.LM_FORMS().then(function(snap){
+    var ops = [];
+    snap.forEach(function(d){ if(d.data().activo) ops.push(window.LM_FORM_ACTUALIZAR(d.id, { activo: false })); });
+    return Promise.all(ops);
+  }).then(function(){
+    return window.LM_FORM_CREAR({ titulo: titulo, preguntas: ps, activo: true, fecha: Date.now() });
+  }).then(function(){
+    est.textContent = '✅ Formulario publicado: ya lo están viendo tus usuarios en la página.'; est.className = 'estado ok';
+    $('f-form-titulo').value = ''; $('f-form-p1').value = ''; $('f-form-p2').value = ''; $('f-form-p3').value = '';
+  }).catch(function(){ est.textContent = 'No se pudo publicar. Revisa tu conexión.'; est.className = 'estado error'; });
+});
+var btnFormCerrar = $('form-cerrar');
+if(btnFormCerrar) btnFormCerrar.addEventListener('click', function(){
+  var est = $('form-panel-estado');
+  if(!window.LM_FORMS) return;
+  window.LM_FORMS().then(function(snap){
+    var ops = [];
+    snap.forEach(function(d){ if(d.data().activo) ops.push(window.LM_FORM_ACTUALIZAR(d.id, { activo: false })); });
+    return Promise.all(ops);
+  }).then(function(){ est.textContent = '✅ Formulario cerrado: ya no se muestra en la página.'; est.className = 'estado ok'; })
+  .catch(function(){ est.textContent = 'No se pudo cerrar.'; est.className = 'estado error'; });
+});
+var btnResp = $('refrescar-respuestas'); if(btnResp) btnResp.addEventListener('click', cargarRespuestas);
 
 /* ---------- compartir la página ---------- */
 var btnComp = document.getElementById('compartir');
@@ -1351,6 +1495,8 @@ $('s-enviar').addEventListener('click', function(){
   function desbloquear(user){
     document.body.classList.remove('bloqueado');
     if(window.LM_REFRESCAR_BLOQUEO) window.LM_REFRESCAR_BLOQUEO();
+    mostrarBienvenida(user);
+    if(window.LM_CARGAR_FORMULARIO) window.LM_CARGAR_FORMULARIO();
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
     pintarUsuario(user);
@@ -1385,6 +1531,12 @@ $('s-enviar').addEventListener('click', function(){
   var db = firebase.firestore();
   window.LM_USER = null;
   window.LM_SOPORTE = function(datos){ return db.collection('soporte').add(datos); };
+  window.LM_FORM_ACTIVO = function(){ return db.collection('formularios').get().then(function(snap){ var f = null; snap.forEach(function(d){ var x = d.data(); if(x && x.activo && !f) f = Object.assign({ id: d.id }, x); }); return f; }); };
+  window.LM_FORM_ENVIAR = function(datos){ return db.collection('respuestas').add(datos); };
+  window.LM_FORM_CREAR = function(datos){ return db.collection('formularios').add(datos); };
+  window.LM_FORMS = function(){ return db.collection('formularios').get(); };
+  window.LM_FORM_ACTUALIZAR = function(id, datos){ return db.collection('formularios').doc(id).set(datos, { merge: true }); };
+  window.LM_RESPUESTAS = function(){ return db.collection('respuestas').orderBy('fecha', 'desc').limit(30).get(); };
   window.LM_SOPORTE_LISTA = function(){ return db.collection('soporte').orderBy('fecha', 'desc').limit(30).get(); };
   window.LM_SOPORTE_BORRAR = function(id){ return db.collection('soporte').doc(id).delete(); };
   window.LM_USUARIOS = function(){ return db.collection('usuarios').get(); };
@@ -1475,7 +1627,7 @@ $('s-enviar').addEventListener('click', function(){
     uidActivo = user.uid;
     var datos = { nombre: user.displayName || (user.email || '').split('@')[0], correo: user.email || '', ultimoAcceso: Date.now() };
     db.collection('usuarios').doc(user.uid).get().then(function(doc){
-      if(!doc.exists){ var con = Object.assign({}, datos); con.creado = Date.now(); return db.collection('usuarios').doc(user.uid).set(con, { merge: true }); }
+      if(!doc.exists){ var con = Object.assign({}, datos); con.creado = Date.now(); return db.collection('usuarios').doc(user.uid).set(con, { merge: true }).then(function(){ if(user.email !== 'luismiguelmartinezcabrera0@gmail.com' && window.LM_NOTIFICAR_DUENO) window.LM_NOTIFICAR_DUENO('👤 Nuevo usuario en tu página', datos.nombre + ' (' + (user.email || '') + ') se acaba de unir a LM Produce.'); }); }
       return db.collection('usuarios').doc(user.uid).set(datos, { merge: true });
     }).catch(function(){});
     db.collection('estadisticas').doc(diaHoy()).set({ visitas: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(function(){});
@@ -1486,6 +1638,15 @@ $('s-enviar').addEventListener('click', function(){
     if(latido) clearInterval(latido);
     latido = setInterval(pulso, 30000);
     vigilarBloqueo(user);
+  }
+  /* ---------- bienvenida (una vez por sesión) ---------- */
+  function mostrarBienvenida(user){
+    try { if(sessionStorage.getItem('lm_bienvenida')) return; sessionStorage.setItem('lm_bienvenida', '1'); } catch(e){}
+    var b = $a('bienvenida'); if(!b) return;
+    var nombre = (user.displayName || (user.email || '').split('@')[0] || '').trim();
+    var t = $a('bienv-titulo'); if(t && nombre) t.textContent = '¡Bienvenido, ' + nombre.split(' ')[0] + '!';
+    b.classList.add('visible');
+    setTimeout(function(){ b.classList.remove('visible'); }, 5000);
   }
   /* ---------- SIN SERVICIO: acceso retirado ---------- */
   var dejarDeVigilarSS = null;
@@ -1584,6 +1745,7 @@ $('s-enviar').addEventListener('click', function(){
   });
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
   $a('ss-salir').addEventListener('click', function(){ auth.signOut(); });
+  $a('bienv-entrar').addEventListener('click', function(){ $a('bienvenida').classList.remove('visible'); });
 
   auth.onAuthStateChanged(function(user){
     window.LM_USER = user || null;
