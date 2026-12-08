@@ -543,6 +543,41 @@ var io = new IntersectionObserver(function(es){
 },{threshold:.12});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
+
+/* ---------- tablero automático: cada release nuevo se publica solo ---------- */
+function tableroAutomatico(){
+  var tb = document.getElementById('tablero'); if(!tb) return;
+  var enTablero = {};
+  (CFG.lanzamientos||[]).forEach(function(l){ if(l.repo) enTablero[l.repo] = true; });
+  Object.keys(NOMBRES_REPO).forEach(function(repo){
+    if(enTablero[repo]) return;
+    fetch('https://api.github.com/repos/luismiguel38338-cmd/' + repo + '/releases/latest', {headers:{'Accept':'application/vnd.github+json'}})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(rel){
+        if(!rel || !rel.tag_name) return;
+        var art = document.createElement('article');
+        art.className = 'tarjeta';
+        art.innerHTML = '<h3>' + esc(NOMBRES_REPO[repo]) + '</h3>' +
+          '<span class="chip rojo">' + esc(rel.tag_name) + (rel.name ? ' · ' + esc(rel.name) : '') + '</span>' +
+          '<p>🆕 Publicado en GitHub — ' + esc(fechaLarga(rel.published_at || rel.created_at)) + '. Ya está en esta página automáticamente.</p>' +
+          '<div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/' + repo + '/releases" target="_blank" rel="noopener">Ver en GitHub</a></div>';
+        var vacio = tb.querySelector('.vacio'); if(vacio) vacio.remove();
+        tb.appendChild(art);
+        revisarTags(repo, rel.tag_name);
+      })
+      .catch(function(){});
+  });
+}
+/* ---------- aviso de novedades también cuando cambia una versión ---------- */
+function revisarTags(repo, tag){
+  try{
+    var guardadas = JSON.parse(localStorage.getItem('lmp_tags') || '{}');
+    if(guardadas[repo] && guardadas[repo] !== tag){ document.getElementById('novedades').classList.add('visible'); }
+    guardadas[repo] = tag;
+    localStorage.setItem('lmp_tags', JSON.stringify(guardadas));
+  }catch(e){}
+}
+
 /* ---------- versiones en vivo desde GitHub ---------- */
 function versionesEnVivo(){
   document.querySelectorAll('[data-repo]').forEach(function(card){
@@ -580,6 +615,7 @@ function cargarConfig(){
 }
 aplicarConfig();
 cargarConfig();
+tableroAutomatico();
 versionesEnVivo();
 document.getElementById('anio').textContent = new Date().getFullYear();
 
