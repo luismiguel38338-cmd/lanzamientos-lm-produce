@@ -1,115 +1,127 @@
 {
-  "anuncio": "🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!",
-  "anuncioProgramado": {
-    "texto": "",
-    "tipo": "general",
-    "desde": "",
-    "hasta": "",
-    "activo": false
+ "anuncio": "🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!",
+ "anuncioProgramado": {
+  "texto": "",
+  "tipo": "general",
+  "desde": "",
+  "hasta": "",
+  "activo": false
+ },
+ "destacado": {
+  "app": "Retumbón RD",
+  "repo": "retumbero-rd",
+  "titulo": "Versión completa",
+  "fecha": "2026-12-15T04:00:00.000Z"
+ },
+ "lanzamientos": [
+  {
+   "app": "Retumbón RD",
+   "titulo": "Versión completa",
+   "version": "",
+   "fecha": "2026-12-15",
+   "estado": "conteo",
+   "repo": "retumbero-rd"
   },
-  "destacado": {
-    "app": "Retumbón RD",
-    "repo": "retumbero-rd",
-    "titulo": "Versión completa",
-    "fecha": "2026-12-15T04:00:00.000Z"
+  {
+   "app": "CableLink RD",
+   "titulo": "Sincronización inalámbrica",
+   "version": "v1.3.0",
+   "fecha": "2026-12-07",
+   "estado": "publicado",
+   "repo": "cablelink-rd"
   },
-  "lanzamientos": [
-    {
-      "app": "Retumbón RD",
-      "titulo": "Versión completa",
-      "version": "",
-      "fecha": "2026-12-15",
-      "estado": "conteo",
-      "repo": "retumbero-rd"
-    },
-    {
-      "app": "CableLink RD",
-      "titulo": "Sincronización inalámbrica",
-      "version": "v1.3.0",
-      "fecha": "2026-12-07",
-      "estado": "publicado",
-      "repo": "cablelink-rd"
-    },
-    {
-      "app": "Stickers con Audio",
-      "titulo": "Versión completa",
-      "version": "v1.0.0",
-      "fecha": "2026-12-05",
-      "estado": "publicado",
-      "repo": "App"
-    }
-  ],
-  "actualizaciones": {
-    "App": {
-      "salio": true,
-      "version": "v1.0.0"
-    },
-    "Car-audio-": {
-      "salio": false,
-      "version": ""
-    },
-    "cablelink-rd": {
-      "salio": true,
-      "version": "v1.3.0"
-    },
-    "retumbero-rd": {
-      "salio": false,
-      "version": ""
-    }
+  {
+   "app": "Stickers con Audio",
+   "titulo": "Versión completa",
+   "version": "v1.0.0",
+   "fecha": "2026-12-05",
+   "estado": "publicado",
+   "repo": "App"
+  }
+ ],
+ "actualizaciones": {
+  "App": {
+   "salio": true,
+   "version": "v1.0.0"
   },
-  "aplicaciones": [
-    {
-      "destacada": true,
-      "nombre": "Retumbón RD",
-      "repo": "retumbero-rd",
-      "descripcion": "Reproductor de música con DSP profesional",
-      "version": "",
-      "build": "",
-      "estado": "beta",
-      "github": "https://github.com/luismiguel38338-cmd/retumbero-rd",
-      "apk": ""
-    },
-    {
-      "destacada": false,
-      "nombre": "CableLink RD",
-      "repo": "cablelink-rd",
-      "descripcion": "Pasa archivos y pantalla entre teléfonos por cable USB",
-      "version": "v1.3.0",
-      "build": "",
-      "estado": "disponible",
-      "github": "https://github.com/luismiguel38338-cmd/cablelink-rd",
-      "apk": ""
-    },
-    {
-      "destacada": false,
-      "nombre": "Stickers con Audio",
-      "repo": "App",
-      "descripcion": "Crea stickers de WhatsApp con audio",
-      "version": "v1.0.0",
-      "build": "",
-      "estado": "disponible",
-      "github": "https://github.com/luismiguel38338-cmd/App",
-      "apk": ""
-    },
-    {
-      "destacada": false,
-      "nombre": "Car Audio DSP Pro",
-      "repo": "Car-audio-",
-      "descripcion": "DSP profesional para el audio de tu carro",
-      "version": "",
-      "build": "",
-      "estado": "disponible",
-      "github": "https://github.com/luismiguel38338-cmd/Car-audio-",
-      "apk": ""
-    }
-  ],
-  "configuracion": {
-    "nombre": "LM Produce",
-    "contacto": "luismiguel49383@gmail.com",
-    "github": "https://github.com/luismiguel38338-cmd",
-    "youtube": "",
-    "tiktok": "",
-    "pie": ""
+  "Car-audio-": {
+   "salio": false,
+   "version": ""
   },
-  "actualizado": "2026-12-08T21:11:28.171Z"
+  "cablelink-rd": {
+   "salio": true,
+   "version": "v1.3.0"
+  },
+  "retumbero-rd": {
+   "salio": false,
+   "version": ""
+  }
+ },
+ "aplicaciones": [
+  {
+   "destacada": false,
+   "nombre": "LM Store",
+   "repo": "lm-store",
+   "descripcion": "La tienda oficial de LM Produce: instala y actualiza todas las aplicaciones desde un solo lugar",
+   "version": "v1.0.0",
+   "build": "",
+   "estado": "disponible",
+   "github": "https://github.com/luismiguel38338-cmd/lm-store",
+   "apk": ""
+  },
+  {
+   "destacada": true,
+   "nombre": "Retumbón RD",
+   "repo": "retumbero-rd",
+   "descripcion": "Reproductor de música con DSP profesional",
+   "version": "",
+   "build": "",
+   "estado": "beta",
+   "github": "https://github.com/luismiguel38338-cmd/retumbero-rd",
+   "apk": ""
+  },
+  {
+   "destacada": false,
+   "nombre": "CableLink RD",
+   "repo": "cablelink-rd",
+   "descripcion": "Pasa archivos y pantalla entre teléfonos por cable USB",
+   "version": "v1.3.0",
+   "build": "",
+   "estado": "disponible",
+   "github": "https://github.com/luismiguel38338-cmd/cablelink-rd",
+   "apk": ""
+  },
+  {
+   "destacada": false,
+   "nombre": "Stickers con Audio",
+   "repo": "App",
+   "descripcion": "Crea stickers de WhatsApp con audio",
+   "version": "v1.0.0",
+   "build": "",
+   "estado": "disponible",
+   "github": "https://github.com/luismiguel38338-cmd/App",
+   "apk": ""
+  },
+  {
+   "destacada": false,
+   "nombre": "Car Audio DSP Pro",
+   "repo": "Car-audio-",
+   "descripcion": "DSP profesional para el audio de tu carro",
+   "version": "",
+   "build": "",
+   "estado": "disponible",
+   "github": "https://github.com/luismiguel38338-cmd/Car-audio-",
+   "apk": ""
+  }
+ ],
+ "configuracion": {
+  "nombre": "LM Produce",
+  "contacto": "luismiguel49383@gmail.com",
+  "github": "https://github.com/luismiguel38338-cmd",
+  "youtube": "",
+  "tiktok": "",
+  "pie": ""
+ },
+ "actualizado": "2026-12-08T21:11:28.171Z",
+ "bloqueoDescargas": true
 }
