@@ -177,7 +177,12 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 .tab-pag.activa{display:block}
 .stat-fila{display:flex;justify-content:space-between;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c;font-size:.92rem}
 .stat-fila b{font-family:'Archivo'}
-.usu-item{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c}
+.usu-item{display:flex;flex-direction:column;gap:.6rem;border:1px solid var(--linea);border-radius:14px;padding:.75rem .85rem;margin-top:.6rem;background:#0c0c0c}
+.usu-cab{display:flex;align-items:center;gap:.7rem}
+.usu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.usu-grid .btn{width:100%;justify-content:center}
+.usu-beta{border-top:1px dashed var(--linea);padding-top:.6rem}
+.usu-beta select{width:100%;margin:.35rem 0 .5rem}
 .usu-item img,.usu-letra{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
 .usu-letra{display:flex;align-items:center;justify-content:center;background:#262626;font-family:'Archivo';font-size:1.1rem}
 .usu-datos{flex:1;min-width:0}
@@ -311,24 +316,20 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 #sin-servicio h1 span{color:var(--rojo)}
 #sin-servicio p{color:var(--muted);font-size:.98rem}
 #sin-servicio .btn{margin-top:1.3rem}
-/* ---------- pantalla de bienvenida (animada rojo/negro/blanco) ---------- */
-#bienvenida{position:fixed;inset:0;z-index:160;background:linear-gradient(130deg,#0a0a0a 15%,#3d0205 42%,#e10600 72%,#0a0a0a 100%);background-size:280% 280%;animation:bienvFondo 7s ease infinite;display:none;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden}
-@keyframes bienvFondo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* ---------- pantalla de bienvenida: splash con logo, entra sola ---------- */
+#bienvenida{position:fixed;inset:0;z-index:160;background:radial-gradient(90% 60% at 50% 38%,#2b0205 0%,#050505 62%);display:none;align-items:center;justify-content:center;padding:1.2rem;transition:opacity .45s ease}
 #bienvenida.visible{display:flex}
-#bienvenida .orb{position:absolute;border-radius:50%;opacity:.45;animation:flota 6s ease-in-out infinite;pointer-events:none}
-@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
-#bienvenida .caja{text-align:center;max-width:430px;animation:bienvSube .5s ease;position:relative;z-index:2}
-@keyframes bienvSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#bienvenida .logo{font-size:1.05rem;letter-spacing:.35em;color:#fff;font-weight:800;animation:brilloLogo 2.4s ease-in-out infinite}
-@keyframes brilloLogo{0%,100%{opacity:.8}50%{opacity:1;text-shadow:0 0 24px rgba(255,255,255,.8)}}
-#bienvenida h1{font-size:2rem;margin:.7rem 0 .3rem;color:#fff}
-#bienvenida p{color:#f3f3f3}
-#bienv-entrar{animation:late 1.6s ease-in-out infinite;font-size:1.05rem;padding:.85rem 2.2rem}
-@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-.barras{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:34px;margin:1.1rem 0 .4rem}
-.barras i{width:7px;border-radius:4px;background:linear-gradient(180deg,#fff,#e10600);animation:barra 1s ease-in-out infinite}
-.barras i:nth-child(1){height:40%;animation-delay:0s}.barras i:nth-child(2){height:75%;animation-delay:.12s}.barras i:nth-child(3){height:100%;animation-delay:.24s}.barras i:nth-child(4){height:60%;animation-delay:.36s}.barras i:nth-child(5){height:85%;animation-delay:.48s}.barras i:nth-child(6){height:50%;animation-delay:.6s}.barras i:nth-child(7){height:70%;animation-delay:.72s}
-@keyframes barra{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+#bienvenida.saliendo{opacity:0;pointer-events:none}
+#bienvenida .caja{text-align:center;max-width:430px;position:relative;z-index:2}
+.bv-logo{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 44px rgba(225,6,0,.35);animation:bvEntra .9s cubic-bezier(.2,.8,.25,1) both}
+@keyframes bvEntra{from{opacity:0;transform:scale(.65) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.bv-nombre{margin-top:1.1rem;font-family:'Archivo';font-weight:800;font-size:1.45rem;letter-spacing:.32em;color:#fff;animation:bvSube .7s ease .35s both}
+.bv-sub{margin-top:.35rem;color:var(--gris);font-size:.92rem;animation:bvSube .7s ease .55s both}
+.bv-hola{margin-top:.55rem;color:#fff;font-weight:600;min-height:1.2em;animation:bvSube .7s ease .7s both}
+@keyframes bvSube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bv-barra{width:150px;height:3px;background:#262626;margin:1.3rem auto 0;border-radius:2px;overflow:hidden}
+.bv-barra i{display:block;height:100%;width:0;background:var(--rojo);animation:bvCarga 1.9s ease forwards}
+@keyframes bvCarga{to{width:100%}}
 .m-grupo{padding:.85rem .4rem .25rem;font-size:.7rem;letter-spacing:.18em;color:var(--gris2);text-transform:uppercase}
 .chip-color{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .chip-color.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -351,16 +352,12 @@ body.sin-descargas a[href*="github.com"]{opacity:.45;filter:grayscale(.5);cursor
 </div>
 <!-- BIENVENIDA: se muestra al entrar, una vez por sesión -->
 <div id="bienvenida">
-  <span class="orb" style="width:120px;height:120px;background:#ffffff;top:8%;left:6%"></span>
-  <span class="orb" style="width:70px;height:70px;background:#e10600;bottom:14%;right:10%;animation-delay:1.2s"></span>
-  <span class="orb" style="width:46px;height:46px;background:#ffffff;bottom:22%;left:14%;animation-delay:2s;opacity:.3"></span>
-  <span class="orb" style="width:90px;height:90px;background:#000000;top:16%;right:16%;animation-delay:.6s;opacity:.35"></span>
   <div class="caja">
-    <div class="logo">LM PRODUCE</div>
-    <div class="barras"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <h1 id="bienv-titulo">¡Bienvenido!</h1>
-    <p>Estás en la página oficial de lanzamientos de LM Produce: aplicaciones, novedades y descargas.</p>
-    <button class="btn" id="bienv-entrar">Entrar →</button>
+    <img class="bv-logo" src="icono-192.png" alt="LM Produce">
+    <div class="bv-nombre">LM PRODUCE</div>
+    <div class="bv-sub">Lanzamientos oficiales</div>
+    <div class="bv-hola" id="bienv-titulo"></div>
+    <div class="bv-barra"><i></i></div>
   </div>
 </div>
 <div class="puerta" id="puerta">
@@ -1379,10 +1376,15 @@ function cargarUsuarios(){
       var div = document.createElement('div'); div.className = 'usu-item';
       var avatar = d.foto ? '<img src="' + d.foto + '" alt="">' : '<div class="usu-letra">' + esc((d.nombre || 'U').charAt(0).toUpperCase()) + '</div>';
       var estadoTxt = bloq ? '🚫 Bloqueado' : (on ? '<span class="punto"></span>En línea ahora' : '<span class="punto fuera"></span>Última vez: ' + hace(d.ultimoAcceso));
-      div.innerHTML = avatar + '<div class="usu-datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>' + estadoTxt + '</small></div>';
+      var cab = document.createElement('div'); cab.className = 'usu-cab';
+      cab.innerHTML = avatar + '<div class="usu-datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>' + estadoTxt + '</small></div>';
+      div.appendChild(cab);
       if(esDueno){
-        var sp = document.createElement('span'); sp.className = 'ayuda'; sp.textContent = '👑 Dueño'; div.appendChild(sp);
+        var sp = document.createElement('span'); sp.className = 'ayuda'; sp.textContent = '👑 Este eres tú, el dueño'; div.appendChild(sp);
       } else {
+        var perm = permisos[uid] || {};
+        var appsPerm = perm.apps || [];
+        var grid = document.createElement('div'); grid.className = 'usu-grid';
         var b = document.createElement('button');
         b.className = 'btn ' + (bloq ? 'gris' : 'peligro') + ' chico';
         b.textContent = bloq ? '✅ Readmitir' : '🚫 Bloquear';
@@ -1391,11 +1393,7 @@ function cargarUsuarios(){
           var op = bloq ? window.LM_DESBLOQUEAR(uid) : window.LM_BLOQUEAR(uid, { correo: d.correo || '', nombre: d.nombre || '', fecha: Date.now() });
           op.then(cargarUsuarios).catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
         });
-        div.appendChild(b);
-        /* controles extra del dueño: descargas, beta y aviso directo */
-        var perm = permisos[uid] || {};
-        var appsPerm = perm.apps || [];
-        var ctr = document.createElement('div'); ctr.className = 'usu-controles';
+        grid.appendChild(b);
         var bDesc = document.createElement('button');
         bDesc.className = 'btn gris chico';
         bDesc.textContent = perm.descargas ? '🔓 Descargas: SÍ' : '🔒 Descargas: NO';
@@ -1403,7 +1401,7 @@ function cargarUsuarios(){
           bDesc.disabled = true; bDesc.textContent = 'Un momento…';
           window.LM_PERMISO_GUARDAR(uid, { descargas: !perm.descargas, correo: d.correo || '', nombre: d.nombre || '' }).then(cargarUsuarios).catch(function(){ bDesc.disabled = false; bDesc.textContent = 'Reintentar'; });
         });
-        ctr.appendChild(bDesc);
+        grid.appendChild(bDesc);
         var bAvisar = document.createElement('button');
         bAvisar.className = 'btn gris chico'; bAvisar.textContent = '📩 Avisar';
         bAvisar.addEventListener('click', function(){
@@ -1411,24 +1409,31 @@ function cargarUsuarios(){
           enviarAvisoDirecto(uid, d.nombre || '').then(function(){ bAvisar.textContent = '✅ Avisado'; setTimeout(cargarUsuarios, 1200); })
           .catch(function(){ bAvisar.disabled = false; bAvisar.textContent = 'Reintentar'; });
         });
-        ctr.appendChild(bAvisar);
+        grid.appendChild(bAvisar);
+        var bBetaToggle = document.createElement('button');
+        bBetaToggle.className = 'btn gris chico'; bBetaToggle.textContent = '🧪 Acceso beta';
+        grid.appendChild(bBetaToggle);
+        div.appendChild(grid);
+        /* zona beta expandible */
+        var zonaBeta = document.createElement('div'); zonaBeta.className = 'usu-beta'; zonaBeta.style.display = 'none';
+        var lab = document.createElement('label'); lab.textContent = 'Dar acceso anticipado a una aplicación:'; zonaBeta.appendChild(lab);
         var sel = document.createElement('select');
         var appsDisp = (CFG.aplicaciones || []).map(function(a){ return { repo: a.repo, nombre: a.nombre }; });
         if(CFG.destacado && CFG.destacado.repo && !appsDisp.some(function(a){ return a.repo === CFG.destacado.repo; })) appsDisp.push({ repo: CFG.destacado.repo, nombre: CFG.destacado.app || CFG.destacado.repo });
         appsDisp.forEach(function(a){ var o = document.createElement('option'); o.value = a.repo; o.textContent = a.nombre; sel.appendChild(o); });
-        ctr.appendChild(sel);
+        zonaBeta.appendChild(sel);
         var bBeta = document.createElement('button');
-        bBeta.className = 'btn gris chico'; bBeta.textContent = '🧪 Dar acceso beta';
+        bBeta.className = 'btn chico'; bBeta.textContent = '🧪 Dar acceso a esta app';
+        bBeta.style.width = '100%';
         bBeta.addEventListener('click', function(){
           var repo = sel.value; if(!repo) return;
-          if(appsPerm.indexOf(repo) >= 0){ bBeta.textContent = 'Ya lo tiene'; return; }
+          if(appsPerm.indexOf(repo) >= 0){ bBeta.textContent = 'Ya tiene acceso a esa app'; return; }
           bBeta.disabled = true; bBeta.textContent = 'Un momento…';
           window.LM_PERMISO_GUARDAR(uid, { apps: appsPerm.concat([repo]), correo: d.correo || '', nombre: d.nombre || '' }).then(cargarUsuarios).catch(function(){ bBeta.disabled = false; bBeta.textContent = 'Reintentar'; });
         });
-        ctr.appendChild(bBeta);
-        div.appendChild(ctr);
+        zonaBeta.appendChild(bBeta);
         if(appsPerm.length){
-          var chips = document.createElement('div');
+          var chips = document.createElement('div'); chips.style.marginTop = '.5rem';
           appsPerm.forEach(function(repo){
             var chip = document.createElement('span'); chip.className = 'beta-chip';
             chip.innerHTML = '🧪 ' + esc(repo) + ' ';
@@ -1439,8 +1444,10 @@ function cargarUsuarios(){
             });
             chip.appendChild(x); chips.appendChild(chip);
           });
-          div.appendChild(chips);
+          zonaBeta.appendChild(chips);
         }
+        bBetaToggle.addEventListener('click', function(){ zonaBeta.style.display = zonaBeta.style.display === 'none' ? '' : 'none'; });
+        div.appendChild(zonaBeta);
       }
       zu.appendChild(div);
     });
@@ -1666,7 +1673,7 @@ $('s-enviar').addEventListener('click', function(){
     if(window.LM_REFRESCAR_BLOQUEO) window.LM_REFRESCAR_BLOQUEO();
     saludarBienvenida(user);
     estadoEntrada = 'dentro';
-    if(entrarPendiente){ entrarPendiente = false; $a('bienvenida').classList.remove('visible'); }
+    quizaEntrar();
     if(window.LM_CARGAR_FORMULARIO) window.LM_CARGAR_FORMULARIO();
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
@@ -1830,16 +1837,20 @@ $('s-enviar').addEventListener('click', function(){
     latido = setInterval(pulso, 30000);
     vigilarBloqueo(user);
   }
-  /* ---------- bienvenida: aparece primero; solo se entra con el botón ---------- */
-  var estadoEntrada = 'esperando', entrarPendiente = false;
+  /* ---------- bienvenida: splash con el logo; entra sola al estar lista la sesión ---------- */
+  var estadoEntrada = 'esperando', splashTiempo = false;
   function saludarBienvenida(user){
     var nombre = (user.displayName || (user.email || '').split('@')[0] || '').trim();
-    var t = $a('bienv-titulo'); if(t && nombre) t.textContent = '¡Bienvenido, ' + nombre.split(' ')[0] + '!';
+    var t = $a('bienv-titulo'); if(t && nombre) t.textContent = 'Hola, ' + nombre.split(' ')[0] + ' 👋';
   }
-  function intentarEntrar(){
-    if(estadoEntrada === 'esperando'){ entrarPendiente = true; var b = $a('bienv-entrar'); if(b) b.textContent = 'Cargando…'; return; }
-    $a('bienvenida').classList.remove('visible');
+  function quizaEntrar(){
+    if(!splashTiempo || estadoEntrada === 'esperando') return;
+    var b = $a('bienvenida');
+    if(!b.classList.contains('visible')) return;
+    b.classList.add('saliendo');
+    setTimeout(function(){ b.classList.remove('visible'); b.classList.remove('saliendo'); }, 500);
   }
+  setTimeout(function(){ splashTiempo = true; quizaEntrar(); }, 2000);
   $a('bienvenida').classList.add('visible');
   /* ---------- SIN SERVICIO: acceso retirado ---------- */
   var dejarDeVigilarSS = null;
@@ -1938,7 +1949,6 @@ $('s-enviar').addEventListener('click', function(){
   });
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
   $a('ss-salir').addEventListener('click', function(){ auth.signOut(); });
-  $a('bienv-entrar').addEventListener('click', intentarEntrar);
 
   auth.onAuthStateChanged(function(user){
     window.LM_USER = user || null;
@@ -1949,7 +1959,7 @@ $('s-enviar').addEventListener('click', function(){
       }).catch(function(){ desbloquear(user); });
     }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { estadoEntrada = 'fuera'; if(entrarPendiente){ entrarPendiente = false; $a('bienvenida').classList.remove('visible'); } cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
+    else { estadoEntrada = 'fuera'; quizaEntrar(); cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
   });
 })();
 </script>
