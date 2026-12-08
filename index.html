@@ -270,6 +270,28 @@ body.bloqueado .notis{display:none!important}
 .zona-perfil.visible{display:inline-flex}
 .zona-perfil .chip-usuario{margin-left:0}
 body.bloqueado .zona-perfil{display:none!important}
+
+.btn-menu{position:relative;background:rgba(255,255,255,.05);border:1px solid #2c2c2c;color:#fff;border-radius:12px;padding:.5rem .8rem;font-size:1.15rem;cursor:pointer;margin-left:auto;line-height:1}
+#menu-badge{display:none;position:absolute;top:-5px;right:-5px;background:var(--rojo);color:#fff;font-size:.62rem;font-weight:800;min-width:17px;height:17px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px}
+#menu-badge.visible{display:inline-flex}
+.menu-fondo{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:.25s;z-index:96}
+.menu-fondo.visible{opacity:1;visibility:visible}
+.menu{position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#0c0c0c;border-left:1px solid #262626;z-index:97;transform:translateX(106%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-18px 0 50px rgba(0,0,0,.5)}
+.menu.abierto{transform:none}
+.menu-cab{display:flex;align-items:center;gap:.6rem;padding:1rem;background:linear-gradient(135deg,#1a0505,#0c0c0c);border-bottom:1px solid #262626}
+.menu-cab .chip-usuario{display:flex;margin-left:0;flex:1;min-width:0}
+.menu-cab .chip-usuario img,.menu-cab .avatar-letra{width:44px;height:44px}
+.menu-user{display:flex;flex-direction:column;min-width:0}
+.menu-user .u-nombre{font-weight:800;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-user small{color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-x{background:rgba(255,255,255,.06);border:1px solid #2c2c2c;color:#fff;width:34px;height:34px;border-radius:10px;cursor:pointer;flex:none}
+.menu-lista{display:flex;flex-direction:column;gap:.25rem;padding:.8rem;overflow:auto}
+.m-item{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:transparent;border:none;color:#fff;font:inherit;font-size:.95rem;font-weight:600;padding:.75rem .8rem;border-radius:12px;cursor:pointer;text-decoration:none}
+.m-item:hover{background:rgba(255,255,255,.06)}
+.m-salir{color:#ff8a80;border-top:1px solid #222;margin-top:.4rem;border-radius:0 0 12px 12px}
+#campana-badge{position:static;margin-left:auto;background:var(--rojo);min-width:22px;height:22px;font-size:.7rem}
+.menu-pie{margin-top:auto;padding:.9rem 1rem;color:var(--muted);font-size:.74rem;border-top:1px solid #1d1d1d;text-align:center}
+body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
 </style>
 </head>
 <body class="bloqueado">
@@ -313,13 +335,7 @@ body.bloqueado .zona-perfil{display:none!important}
       <a href="#disponibles">Ya disponibles</a>
       <a href="#apps">Aplicaciones</a>
     </nav>
-    <a class="btn btn-github" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener" title="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="#fff" aria-hidden="true" style="vertical-align:-3px"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> <span class="txt">GitHub</span></a>
-    <div class="zona-perfil" id="zona-perfil">
-    <span class="campana-wrap" id="campana-wrap"><button class="btn fantasma" id="campana" title="Notificaciones" style="padding:.55rem .7rem;font-size:1rem">🔔</button><span id="campana-badge"></span></span>
-    <span class="chip-usuario" id="chip-usuario"><span id="chip-avatar"></span><span class="u-nombre" id="chip-nombre"></span></span>
-    <button class="btn fantasma" id="mi-perfil" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Mi perfil">👤 <span class="txt">Mi perfil</span></button>
-    <button class="btn fantasma" id="salir-sesion" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Salir">🚪 <span class="txt">Salir</span></button>
-    </div>
+    <button class="btn-menu" id="abrir-menu" title="Menú" aria-label="Abrir el menú">☰<span id="menu-badge"></span></button>
   </div>
 </header>
 
@@ -452,8 +468,27 @@ body.bloqueado .zona-perfil{display:none!important}
 
 
 
-<button class="btn-soporte" id="abrir-soporte" title="Soporte">💬</button>
-<button class="btn-control" id="abrir-control" title="Control del dueño">🔒</button>
+
+<div class="menu-fondo" id="menu-fondo"></div>
+<aside class="menu" id="menu" aria-label="Menú principal">
+  <div class="menu-cab">
+    <span class="chip-usuario" id="chip-usuario"><span id="chip-avatar"></span><span class="menu-user"><span class="u-nombre" id="chip-nombre"></span><small id="chip-correo"></small></span></span>
+    <button class="menu-x" id="cerrar-menu" title="Cerrar el menú">✕</button>
+  </div>
+  <nav class="menu-lista">
+    <button class="m-item" id="campana">🔔 Notificaciones <span id="campana-badge"></span></button>
+    <button class="m-item" id="mi-perfil" style="display:none">👤 Mi perfil</button>
+    <button class="m-item" id="abrir-soporte">💬 Soporte</button>
+    <button class="m-item" id="abrir-control">🔒 Control del dueño</button>
+    <a class="m-item" href="#lanzamiento">⏳ Lanzamiento y conteo</a>
+    <a class="m-item" href="#disponibles">✅ Ya disponibles</a>
+    <a class="m-item" href="#apps">📱 Todas las aplicaciones</a>
+    <button class="m-item" id="menu-compartir">📤 Compartir</button>
+    <a class="m-item" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener">🐙 GitHub oficial</a>
+    <button class="m-item m-salir" id="salir-sesion" style="display:none">🚪 Cerrar sesión</button>
+  </nav>
+  <div class="menu-pie">LM Produce · Santo Domingo, República Dominicana</div>
+</aside>
 
 <div class="notis" id="notis"><h4>🔔 Notificaciones</h4><div id="notis-lista"></div></div>
 
@@ -778,6 +813,18 @@ tableroAutomatico();
 versionesEnVivo();
 document.getElementById('anio').textContent = new Date().getFullYear();
 
+/* ================= MENÚ LATERAL ================= */
+function abrirMenu(){ $('menu').classList.add('abierto'); $('menu-fondo').classList.add('visible'); }
+function cerrarMenu(){ $('menu').classList.remove('abierto'); $('menu-fondo').classList.remove('visible'); }
+$('abrir-menu').addEventListener('click', abrirMenu);
+$('cerrar-menu').addEventListener('click', cerrarMenu);
+$('menu-fondo').addEventListener('click', cerrarMenu);
+document.querySelectorAll('.menu a.m-item').forEach(function(a){ a.addEventListener('click', cerrarMenu); });
+['abrir-soporte','abrir-control','mi-perfil','campana'].forEach(function(id){
+  var el = $(id); if(el) el.addEventListener('click', cerrarMenu);
+});
+$('menu-compartir').addEventListener('click', function(){ cerrarMenu(); var c = $('compartir'); if(c) c.click(); });
+
 /* ================= PANEL DE CONTROL ================= */
 function abrir(id){ $(id).classList.add('abierto'); }
 function cerrar(id){ $(id).classList.remove('abierto'); }
@@ -1004,6 +1051,8 @@ function construirNotis(){
   var nuevas = items.filter(function(i){ return leidas.indexOf(i.id) < 0; });
   var badge = $('campana-badge');
   badge.textContent = nuevas.length; badge.classList.toggle('visible', nuevas.length > 0);
+  var mb = document.getElementById('menu-badge');
+  if(mb){ mb.textContent = nuevas.length; mb.classList.toggle('visible', nuevas.length > 0); }
   $('notis-lista').innerHTML = items.map(function(i){
     return '<div class="n-item">' + esc(i.txt) + (i.det ? '<small>' + esc(i.det) + '</small>' : '') + '</div>';
   }).join('');
@@ -1176,6 +1225,7 @@ $('s-enviar').addEventListener('click', function(){
     else if(user.photoURL){ av.innerHTML = '<img src="' + user.photoURL + '" alt="Tu foto">'; }
     else { av.innerHTML = '<span class="avatar-letra">' + (nombre.charAt(0) || 'U').toUpperCase() + '</span>'; }
     chip.classList.add('visible');
+    var cc = $a('chip-correo'); if(cc) cc.textContent = user.email || '';
     var mp = $a('mi-perfil'); if(mp) mp.style.display = '';
   }
   function desbloquear(user){
@@ -1185,7 +1235,8 @@ $('s-enviar').addEventListener('click', function(){
     pintarUsuario(user);
     cargarFoto(user.uid);
     var cw = $a('campana-wrap'); if(cw) cw.classList.add('visible');
-    var zp = $a('zona-perfil'); if(zp) zp.classList.add('visible');
+    var mc = $a('abrir-control');
+    if(mc) mc.style.display = (user.email === 'luismiguelmartinezcabrera0@gmail.com' || user.email === 'luismiguel4953@gmail.com') ? '' : 'none';
   }
 
   /* ---------- Mi perfil: nombre y foto ---------- */
