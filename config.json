@@ -5,7 +5,7 @@
     "tipo": "general",
     "desde": "",
     "hasta": "",
-    "activo": false
+    "activo": true
   },
   "destacado": {
     "app": "Retumbón RD",
@@ -122,5 +122,5 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-08T22:50:32.414Z"
+  "actualizado": "2026-12-08T22:50:37.640Z"
 }
