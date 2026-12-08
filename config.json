@@ -1,5 +1,5 @@
 {
-  "anuncio": "",
+  "anuncio": "🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!",
   "anuncioProgramado": {
     "texto": "",
     "tipo": "general",
@@ -11,7 +11,7 @@
     "app": "Retumbón RD",
     "repo": "retumbero-rd",
     "titulo": "Versión completa",
-    "fecha": "2026-12-15T00:00:00-04:00"
+    "fecha": "2026-12-15T04:00:00.000Z"
   },
   "lanzamientos": [
     {
@@ -111,6 +111,5 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-08T20:13:02.543Z",
-  "bloqueoDescargas": true
+  "actualizado": "2026-12-08T21:11:28.171Z"
 }
