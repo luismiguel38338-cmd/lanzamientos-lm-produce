@@ -709,6 +709,12 @@ $('ver-pagina').addEventListener('click', function(){ leerPanel(); aplicarConfig
 $('salir').addEventListener('click', function(){ cerrar('modal-panel'); });
 
 function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+function bajarArchivo(){
+  var blob = new Blob([JSON.stringify(CFG, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'config.json'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
 $('guardar').addEventListener('click', function(){
   leerPanel();
   CFG.actualizado = new Date().toISOString();
@@ -716,10 +722,7 @@ $('guardar').addEventListener('click', function(){
   var est = $('panel-estado');
   if(!token){
     // Sin llave: se descarga el archivo del tablero para que el dueño se lo envíe a su asistente y él lo publique.
-    var blob = new Blob([JSON.stringify(CFG, null, 2)], {type:'application/json'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'config.json'; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    bajarArchivo();
     aplicarConfig();
     est.textContent = '✅ Tus cambios están aplicados aquí y se descargó el archivo config.json. Envíale ese archivo a tu asistente por el chat y él lo publica en tu página en 1 minuto. (Si algún día quieres que se publique solo, tu asistente conecta tu llave en la pestaña 🔑 Llave.)';
     est.className = 'estado ok';
@@ -738,7 +741,12 @@ $('guardar').addEventListener('click', function(){
     })
     .then(function(r){
       if(r.ok){ localStorage.setItem('lmp_visto', CFG.actualizado || ''); est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos, y a los que vuelvan les saldrá el aviso de novedades.'; est.className = 'estado ok'; aplicarConfig(); }
-      else { est.textContent = 'GitHub no aceptó la llave (revisa que sea la correcta y tenga permiso de escritura en este repositorio).'; est.className = 'estado error'; }
+      else {
+        localStorage.removeItem('lmp_token'); $('f-token').value = '';
+        bajarArchivo(); aplicarConfig();
+        est.textContent = 'Esa llave no le sirve a este repositorio, así que la borré pa\' que no te estorbe. Sin llave igual funciona: se descargó tu archivo config.json con los cambios — envíaselo a tu asistente por el chat y él lo publica en 1 minuto.';
+        est.className = 'estado ok';
+      }
     })
     .catch(function(){ est.textContent = 'No se pudo conectar con GitHub. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
 });
