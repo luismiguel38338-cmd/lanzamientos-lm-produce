@@ -265,6 +265,11 @@ body.bloqueado .puerta{display:flex}
 .n-item small{display:block;color:var(--muted);margin-top:.1rem}
 .perfil-datos{margin:.4rem 0 .2rem}
 body.bloqueado .notis{display:none!important}
+
+.zona-perfil{display:none;align-items:center;gap:.3rem;background:rgba(255,255,255,.05);border:1px solid #2c2c2c;border-radius:999px;padding:.28rem .45rem;margin-left:.6rem}
+.zona-perfil.visible{display:inline-flex}
+.zona-perfil .chip-usuario{margin-left:0}
+body.bloqueado .zona-perfil{display:none!important}
 </style>
 </head>
 <body class="bloqueado">
@@ -309,10 +314,12 @@ body.bloqueado .notis{display:none!important}
       <a href="#apps">Aplicaciones</a>
     </nav>
     <a class="btn btn-github" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener" title="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="#fff" aria-hidden="true" style="vertical-align:-3px"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> <span class="txt">GitHub</span></a>
+    <div class="zona-perfil" id="zona-perfil">
     <span class="campana-wrap" id="campana-wrap"><button class="btn fantasma" id="campana" title="Notificaciones" style="padding:.55rem .7rem;font-size:1rem">🔔</button><span id="campana-badge"></span></span>
     <span class="chip-usuario" id="chip-usuario"><span id="chip-avatar"></span><span class="u-nombre" id="chip-nombre"></span></span>
     <button class="btn fantasma" id="mi-perfil" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Mi perfil">👤 <span class="txt">Mi perfil</span></button>
     <button class="btn fantasma" id="salir-sesion" style="display:none;padding:.55rem 1.05rem;font-size:.88rem" title="Salir">🚪 <span class="txt">Salir</span></button>
+    </div>
   </div>
 </header>
 
@@ -1178,6 +1185,7 @@ $('s-enviar').addEventListener('click', function(){
     pintarUsuario(user);
     cargarFoto(user.uid);
     var cw = $a('campana-wrap'); if(cw) cw.classList.add('visible');
+    var zp = $a('zona-perfil'); if(zp) zp.classList.add('visible');
   }
 
   /* ---------- Mi perfil: nombre y foto ---------- */
@@ -1277,7 +1285,7 @@ $('s-enviar').addEventListener('click', function(){
     window.LM_USER = user || null;
     if(user && user.emailVerified){ desbloquear(user); }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); }
+    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
   });
 })();
 </script>
