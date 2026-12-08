@@ -14,8 +14,6 @@
 <meta property="og:title" content="Lanzamientos LM Produce — Retumbón RD llega el 15 de diciembre de 2026">
 <meta property="og:description" content="Cuenta regresiva oficial, descargas y todas las apps Android de LM Produce en GitHub.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lanzamientos LM Produce — Retumbón RD">
-<meta name="twitter:description" content="Cuenta regresiva oficial y descargas de las apps de LM Produce.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,66 +33,50 @@ body{background:var(--negro);color:var(--blanco);font-family:'Inter',system-ui,s
 h1,h2,h3{font-family:'Archivo',sans-serif}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--rojo);color:#fff}
+button{font-family:inherit;cursor:pointer}
 
 .fondo{position:fixed;inset:0;z-index:-2;background:
-  radial-gradient(60rem 30rem at 85% -10%, rgba(225,6,0,.22), transparent 60%),
-  radial-gradient(50rem 26rem at -10% 30%, rgba(225,6,0,.12), transparent 60%),
+  radial-gradient(60rem 30rem at 85% -10%, rgba(225,6,0,.20), transparent 60%),
+  radial-gradient(50rem 26rem at -10% 30%, rgba(225,6,0,.10), transparent 60%),
   linear-gradient(180deg,#0a0a0a,#070707)}
-.fondo::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 100%)}
 
-.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,7,7,.82);border-bottom:1px solid var(--linea)}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,7,7,.85);border-bottom:1px solid var(--linea)}
 .nav-in{max-width:1200px;margin:0 auto;padding:.8rem 1.1rem;display:flex;align-items:center;gap:1rem}
 .logo{display:flex;align-items:center;gap:.6rem;font-family:'Archivo';font-weight:900;letter-spacing:.04em}
 .logo .marca{background:var(--rojo);color:#fff;border-radius:9px;padding:.28rem .5rem;font-size:.95rem;box-shadow:0 6px 18px rgba(225,6,0,.45)}
 .logo small{display:block;font-family:'Inter';font-weight:600;color:var(--gris);font-size:.62rem;letter-spacing:.22em}
 .nav-links{margin-left:auto;display:flex;gap:1.4rem;font-weight:600;font-size:.92rem;color:var(--gris)}
-.nav-links a{position:relative;padding:.2rem 0}
-.nav-links a::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:0;background:var(--rojo);transition:width .3s}
-.nav-links a:hover{color:#fff}.nav-links a:hover::after{width:100%}
+.nav-links a:hover{color:#fff}
 .btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--rojo);color:#fff;font-weight:700;border-radius:999px;padding:.72rem 1.35rem;border:1px solid var(--rojo);transition:.25s;box-shadow:0 10px 26px rgba(225,6,0,.35)}
 .btn:hover{background:var(--rojo2);transform:translateY(-2px)}
 .btn.fantasma{background:transparent;color:#fff;border-color:#3a3a3a;box-shadow:none}
-.btn.fantasma:hover{border-color:var(--rojo);color:#fff}
+.btn.fantasma:hover{border-color:var(--rojo)}
 .btn-github{margin-left:.4rem;padding:.55rem 1.05rem;font-size:.88rem}
+.btn.chico{padding:.55rem 1rem;font-size:.86rem}
 
-.hero{max-width:900px;margin:0 auto;padding:3.2rem 1.1rem 2.2rem;text-align:center}
-.badge{margin:0 auto}
-.hero .lema{margin:0 auto}
-.conteo{justify-content:center}
-.hero-ctas{justify-content:center}
+.anuncio{display:none;background:linear-gradient(90deg,#2b0503,var(--rojo),#2b0503);color:#fff;text-align:center;font-weight:700;padding:.6rem 1rem;font-size:.95rem}
+.anuncio.visible{display:block}
+
+.hero{max-width:900px;margin:0 auto;padding:3.4rem 1.1rem 2.2rem;text-align:center}
 .badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #3a3a3a;background:#111;border-radius:999px;padding:.38rem .85rem;font-size:.78rem;font-weight:600;letter-spacing:.14em;color:var(--gris)}
 .badge .punto{width:8px;height:8px;border-radius:50%;background:var(--rojo);animation:latido 1.6s infinite}
 @keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(225,6,0,.55)}50%{box-shadow:0 0 0 7px rgba(225,6,0,0)}}
-.hero h1{font-size:clamp(2.6rem,6.2vw,4.6rem);font-weight:900;line-height:.98;letter-spacing:-.01em;margin:1.1rem 0 .4rem}
+.hero h1{font-size:clamp(2.6rem,6.2vw,4.6rem);font-weight:900;line-height:.98;margin:1.1rem 0 .4rem;text-transform:uppercase}
 .hero h1 .rojo{color:var(--rojo)}
-.hero .lema{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--gris);max-width:34rem;line-height:1.55}
+.hero .lema{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--gris);max-width:36rem;margin:0 auto;line-height:1.55}
 .hero .lema b{color:#fff}
 .conteo-titulo{margin:1.7rem 0 .7rem;font-size:.8rem;font-weight:700;letter-spacing:.24em;color:var(--gris)}
-.conteo{display:flex;gap:.6rem}
+.conteo{display:flex;gap:.6rem;justify-content:center}
 .caja{background:linear-gradient(180deg,#171717,#0d0d0d);border:1px solid var(--linea);border-top:3px solid var(--rojo);border-radius:14px;min-width:78px;padding:.75rem .4rem .6rem;text-align:center;box-shadow:var(--sombra)}
 .caja .num{font-family:'Archivo';font-weight:900;font-size:2rem;line-height:1;display:block}
 .caja .num.pulso{animation:pulso .45s ease}
 @keyframes pulso{0%{transform:scale(1)}35%{transform:scale(1.13);color:var(--rojo2)}100%{transform:scale(1)}}
 .caja .etq{font-size:.66rem;letter-spacing:.18em;color:var(--gris);font-weight:600}
-.hero-ctas{display:flex;gap:.8rem;margin-top:1.8rem;flex-wrap:wrap}
+.hero-ctas{display:flex;gap:.8rem;margin-top:1.8rem;flex-wrap:wrap;justify-content:center}
 .hero-nota{margin-top:1rem;color:var(--gris2);font-size:.85rem;line-height:1.5}
 
-.panel-dsp{background:linear-gradient(165deg,#151515,#0a0a0a);border:1px solid var(--linea);border-radius:26px;padding:1.4rem;box-shadow:var(--sombra);position:relative;overflow:hidden}
-.panel-dsp::before{content:"";position:absolute;inset:auto -20% -55% -20%;height:70%;background:radial-gradient(50% 100% at 50% 100%,rgba(225,6,0,.35),transparent 70%)}
-.pd-cab{display:flex;justify-content:space-between;align-items:center;position:relative}
-.pd-cab .t{font-family:'Archivo';font-weight:900;letter-spacing:.06em}
-.pd-cab .t span{color:var(--rojo)}
-.pd-chip{border:1px solid #3a3a3a;border-radius:999px;padding:.25rem .7rem;font-size:.72rem;color:var(--gris);font-weight:600;letter-spacing:.12em}
-.eq{display:flex;align-items:flex-end;gap:5px;height:170px;margin:1.4rem 0 1rem;position:relative}
-.eq i{flex:1;background:linear-gradient(180deg,var(--rojo2),var(--rojo) 55%,#5c0300);border-radius:4px 4px 2px 2px;animation:eq 1.15s ease-in-out infinite alternate;min-height:8%;transform-origin:bottom}
-@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-.pd-filas{position:relative;display:grid;gap:.55rem}
-.pd-fila{display:flex;justify-content:space-between;border:1px solid var(--linea);background:rgba(255,255,255,.02);border-radius:12px;padding:.6rem .85rem;font-size:.86rem}
-.pd-fila b{font-family:'Archivo';letter-spacing:.03em}
-.pd-fila span{color:var(--rojo2);font-weight:700}
-
-.marquesina{border-block:1px solid var(--linea);background:#0c0c0c;overflow:hidden;padding:.65rem 0;margin-top:1.4rem}
-.marquesina .pista{display:flex;gap:2.6rem;white-space:nowrap;width:max-content;animation:mover 26s linear infinite;font-family:'Archivo';font-weight:800;letter-spacing:.14em;font-size:.85rem;color:#d8d8d8}
+.marquesina{border-block:1px solid var(--linea);background:#0c0c0c;overflow:hidden;padding:.65rem 0;margin-top:1.6rem}
+.marquesina .pista{display:flex;gap:2.6rem;white-space:nowrap;width:max-content;animation:mover 65s linear infinite;font-family:'Archivo';font-weight:800;letter-spacing:.14em;font-size:.85rem;color:#d8d8d8}
 .marquesina .pista b{color:var(--rojo)}
 @keyframes mover{to{transform:translateX(-50%)}}
 
@@ -111,11 +93,12 @@ a{color:inherit;text-decoration:none}
 .tarjeta p{color:var(--gris);font-size:.94rem;line-height:1.55;flex:1}
 .chip{display:inline-block;align-self:flex-start;background:#1d1d1d;border:1px solid #333;color:#eee;border-radius:999px;padding:.22rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.05em}
 .chip.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.chip.nuevo{background:#fff;color:#000;border-color:#fff;animation:latido 1.8s infinite}
 .tarjeta .acciones{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.35rem;align-items:center}
-.btn.chico{padding:.55rem 1rem;font-size:.86rem}
 .enlace{font-weight:700;color:#fff;border-bottom:2px solid var(--rojo);padding-bottom:1px}
 .tarjetas.apps{grid-template-columns:repeat(4,1fr)}
 .tarjeta.app p{font-size:.88rem}
+.vacio{color:var(--gris2);border:1px dashed #333;border-radius:var(--radio);padding:1.4rem;text-align:center}
 
 .banda{max-width:1200px;margin:2.6rem auto 0;padding:0 1.1rem}
 .banda-in{background:linear-gradient(120deg,#160404,#0d0d0d 55%);border:1px solid #3a0d0b;border-radius:22px;padding:1.6rem 1.7rem;display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
@@ -133,33 +116,51 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 .reveal.visible{opacity:1;transform:none}
 
 .barra-movil{display:none}
-.panel-movil{display:none}
+
+/* ---------- botón y panel de CONTROL (solo el dueño) ---------- */
+.btn-control{position:fixed;right:1rem;bottom:1rem;z-index:80;background:#141414;color:#fff;border:1px solid #3a3a3a;border-radius:999px;padding:.65rem 1.1rem;font-weight:700;box-shadow:var(--sombra)}
+.btn-control:hover{border-color:var(--rojo)}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
+.modal.abierto{display:flex}
+.hoja{background:#101010;border:1px solid #333;border-radius:20px;max-width:640px;width:100%;padding:1.4rem;margin:auto 0;box-shadow:var(--sombra)}
+.hoja h3{font-size:1.3rem;font-weight:900;margin-bottom:.3rem}
+.hoja h4{font-size:1rem;font-weight:800;margin:1.2rem 0 .5rem;color:#fff;border-top:1px solid var(--linea);padding-top:1rem}
+.hoja p.ayuda{color:var(--gris);font-size:.86rem;line-height:1.5}
+.hoja label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--gris);margin:.7rem 0 .3rem}
+.hoja input,.hoja select,.hoja textarea{width:100%;background:#0a0a0a;border:1px solid #3a3a3a;border-radius:10px;color:#fff;padding:.6rem .75rem;font-size:.95rem;font-family:inherit}
+.hoja input:focus,.hoja select:focus,.hoja textarea:focus{outline:none;border-color:var(--rojo)}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.fila3{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:.7rem;align-items:end}
+.acciones-panel{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.3rem}
+.btn.gris{background:#222;border-color:#3a3a3a;box-shadow:none}
+.btn.peligro{background:transparent;border-color:#5a1512;color:#ff6f66;box-shadow:none}
+.estado{font-size:.88rem;margin-top:.8rem;min-height:1.2em}
+.estado.ok{color:#7ee787}.estado.error{color:#ff7b72}
+.lanz-item{border:1px solid var(--linea);border-radius:14px;padding:.9rem;margin-top:.7rem;background:#0c0c0c}
+.lanz-item .cab{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.lanz-item .cab b{font-family:'Archivo'}
+.switch{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;font-size:.9rem;color:var(--gris)}
+.switch input{width:auto;accent-color:var(--rojo);transform:scale(1.25)}
 
 @media (max-width:820px){
   .nav-links{display:none}
-  .hero{grid-template-columns:1fr;padding-top:2rem;gap:1.4rem}
-  .panel-dsp{display:none}
+  .hero{padding-top:2.1rem}
   .conteo{display:grid;grid-template-columns:repeat(4,1fr)}
   .caja{min-width:0}
   .caja .num{font-size:1.55rem}
   .tarjetas,.tarjetas.apps{grid-template-columns:1fr}
   .hero-ctas .btn{flex:1;justify-content:center}
   .banda-in .btn{margin-left:0;width:100%;justify-content:center}
-  .pie{padding-bottom:7.2rem}
-  .panel-movil{display:block;background:linear-gradient(165deg,#151515,#0a0a0a);border:1px solid var(--linea);border-radius:20px;padding:1rem 1.1rem;box-shadow:var(--sombra)}
-  .panel-movil .pm-cab{display:flex;justify-content:space-between;font-family:'Archivo';font-weight:800;font-size:.9rem;letter-spacing:.05em}
-  .panel-movil .pm-cab span{color:var(--rojo)}
-  .panel-movil .eq{height:74px;margin:.8rem 0 .3rem}
-  .panel-movil .pm-pie{display:flex;justify-content:space-between;color:var(--gris);font-size:.74rem;font-weight:600;letter-spacing:.08em}
-  .barra-movil{display:flex;position:fixed;left:.7rem;right:.7rem;bottom:.7rem;z-index:60;background:rgba(12,12,12,.92);backdrop-filter:blur(12px);border:1px solid #333;border-radius:16px;padding:.6rem .7rem;align-items:center;gap:.7rem;box-shadow:var(--sombra)}
+  .pie{padding-bottom:7.4rem}
+  .fila,.fila3{grid-template-columns:1fr}
+  .barra-movil{display:flex;position:fixed;left:.7rem;right:.7rem;bottom:.7rem;z-index:60;background:rgba(12,12,12,.94);backdrop-filter:blur(12px);border:1px solid #333;border-radius:16px;padding:.6rem .7rem;align-items:center;gap:.7rem;box-shadow:var(--sombra)}
   .barra-movil .bm-txt{font-size:.8rem;line-height:1.3}
   .barra-movil .bm-txt b{font-family:'Archivo'}
   .barra-movil .bm-txt span{color:var(--rojo2);font-weight:700}
   .barra-movil .btn{margin-left:auto;padding:.55rem .95rem;font-size:.82rem;white-space:nowrap}
+  .btn-control{bottom:5.4rem}
 }
-@media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -177,29 +178,34 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
   </div>
 </header>
 
+<div class="anuncio" id="anuncio"></div>
+
 <main id="inicio">
   <section class="hero" id="lanzamiento">
-    <div>
-      <span class="badge"><span class="punto"></span> LM PRODUCE · SANTO DOMINGO, REPÚBLICA DOMINICANA</span>
-      <h1>RETUMBÓN <span class="rojo">RD</span></h1>
-      <p class="lema">La <b>versión completa</b> del reproductor de música con DSP profesional — motor de bajo, ecualizador de 31 bandas y sonido de competencia, solo con la música de tu teléfono.</p>
-      <p class="conteo-titulo">CUENTA REGRESIVA · 15 DE DICIEMBRE DE 2026</p>
-      <div class="conteo" role="timer" aria-label="Cuenta regresiva al lanzamiento de Retumbón RD">
-        <div class="caja"><span class="num" id="d">--</span><span class="etq">DÍAS</span></div>
-        <div class="caja"><span class="num" id="h">--</span><span class="etq">HORAS</span></div>
-        <div class="caja"><span class="num" id="m">--</span><span class="etq">MINUTOS</span></div>
-        <div class="caja"><span class="num" id="s">--</span><span class="etq">SEGUNDOS</span></div>
-      </div>
-      <div class="hero-ctas">
-        <a class="btn" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver el lanzamiento</a>
-        <a class="btn fantasma" href="#disponibles">Apps ya disponibles</a>
-      </div>
-      <p class="hero-nota">La aplicación está en fase de pruebas con probadores beta. No saldrá al público hasta completar las pruebas y la verificación de calidad. — LM Produce</p>
+    <span class="badge"><span class="punto"></span> LM PRODUCE · SANTO DOMINGO, REPÚBLICA DOMINICANA</span>
+    <h1 id="hero-app">RETUMBÓN <span class="rojo">RD</span></h1>
+    <p class="lema" id="hero-lema">La <b>versión completa</b> del reproductor de música con DSP profesional — solo con la música de tu teléfono.</p>
+    <p class="conteo-titulo" id="conteo-titulo">CUENTA REGRESIVA · 15 DE DICIEMBRE DE 2026</p>
+    <div class="conteo" role="timer" aria-label="Cuenta regresiva al lanzamiento destacado">
+      <div class="caja"><span class="num" id="d">--</span><span class="etq">DÍAS</span></div>
+      <div class="caja"><span class="num" id="h">--</span><span class="etq">HORAS</span></div>
+      <div class="caja"><span class="num" id="m">--</span><span class="etq">MINUTOS</span></div>
+      <div class="caja"><span class="num" id="s">--</span><span class="etq">SEGUNDOS</span></div>
     </div>
-
+    <div class="hero-ctas">
+      <a class="btn" id="hero-btn" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver el lanzamiento</a>
+      <a class="btn fantasma" href="#disponibles">Apps ya disponibles</a>
+    </div>
+    <p class="hero-nota">La aplicación destacada está en fase de pruebas con probadores beta. No saldrá al público hasta completar las pruebas y la verificación de calidad. — LM Produce</p>
   </section>
 
   <div class="marquesina" aria-hidden="true"><div class="pista" id="pista"></div></div>
+
+  <section class="seccion" id="lanzamientos-sec">
+    <h2 class="reveal">Tablero de <span class="rojo">lanzamientos</span></h2>
+    <p class="sub reveal">Los lanzamientos que el dueño anuncia desde su panel de control, en el orden en que él los pone.</p>
+    <div class="tarjetas" id="tablero"></div>
+  </section>
 
   <section class="seccion" id="disponibles">
     <h2 class="reveal">Ya <span class="rojo">disponibles</span></h2>
@@ -209,6 +215,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
         <div class="icono">🔌</div>
         <h3>CableLink RD</h3>
         <span class="chip rojo js-version">v1.3.0 · Sincronización inalámbrica</span>
+        <span class="chip nuevo js-nuevo" style="display:none"></span>
         <p>Pasa archivos, juegos y aplicaciones entre dos teléfonos por cable USB, sin internet ni WiFi — y comparte tu pantalla en vivo por el mismo cable.</p>
         <div class="acciones">
           <a class="btn chico js-download" href="https://github.com/luismiguel38338-cmd/cablelink-rd/releases/latest" target="_blank" rel="noopener">Descargar</a>
@@ -219,6 +226,7 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
         <div class="icono">🎵</div>
         <h3>Stickers con Audio</h3>
         <span class="chip rojo js-version">v1.0.0 · Versión completa</span>
+        <span class="chip nuevo js-nuevo" style="display:none"></span>
         <p>Crea paquetes de stickers de WhatsApp con su audio emparejado: al compartir, se envía el sticker y enseguida el audio como nota de voz.</p>
         <div class="acciones">
           <a class="btn chico js-download" href="https://github.com/luismiguel38338-cmd/App/releases/latest" target="_blank" rel="noopener">Descargar</a>
@@ -229,7 +237,8 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
         <div class="icono">🔊</div>
         <h3>Retumbón RD · Beta</h3>
         <span class="chip js-version">En pruebas · v1.0.1</span>
-        <p>La beta del reproductor con DSP está en GitHub mientras se prepara la versión completa del 15 de diciembre. Buscamos probadores beta.</p>
+        <span class="chip nuevo js-nuevo" style="display:none"></span>
+        <p>La beta del reproductor con DSP está en GitHub mientras se prepara la versión completa. Buscamos probadores beta.</p>
         <div class="acciones">
           <a class="btn chico js-download" href="https://github.com/luismiguel38338-cmd/retumbero-rd/releases" target="_blank" rel="noopener">Ver versiones</a>
           <a class="enlace" href="https://github.com/luismiguel38338-cmd/retumbero-rd" target="_blank" rel="noopener">Repositorio</a>
@@ -289,56 +298,311 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 </footer>
 
 <div class="barra-movil">
-  <div class="bm-txt"><b>RETUMBÓN RD</b><br>Faltan <span id="bm-dias">-- días</span> · 15 dic 2026</div>
+  <div class="bm-txt"><b id="bm-app">RETUMBÓN RD</b><br>Faltan <span id="bm-dias">-- días</span></div>
   <a class="btn" href="#lanzamiento">Ver conteo</a>
 </div>
 
+<button class="btn-control" id="abrir-control">🔒 Control</button>
+
+<!-- Acceso al panel -->
+<div class="modal" id="modal-clave">
+  <div class="hoja">
+    <h3>🔒 Panel de control</h3>
+    <p class="ayuda" id="clave-ayuda">Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.</p>
+    <label for="pin">Clave de dueño</label>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="Tu clave">
+    <div class="acciones-panel">
+      <button class="btn" id="entrar">Entrar</button>
+      <button class="btn gris" data-cerrar>Cerrar</button>
+    </div>
+    <p class="estado" id="clave-estado"></p>
+  </div>
+</div>
+
+<!-- Panel de control del dueño -->
+<div class="modal" id="modal-panel">
+  <div class="hoja">
+    <h3>🎛️ Control de lanzamientos</h3>
+    <p class="ayuda">Todo lo que cambies aquí y guardes se refleja en la página pública para todos los usuarios. No tienes que salir de esta página.</p>
+
+    <h4>📣 Anuncio (barra superior de la página)</h4>
+    <label for="f-anuncio">Texto del anuncio (déjalo vacío para no mostrar ninguno)</label>
+    <input type="text" id="f-anuncio" placeholder="Ej.: ¡Nueva actualización de CableLink RD ya disponible!">
+
+    <h4>⏳ Lanzamiento destacado y conteo</h4>
+    <div class="fila">
+      <div><label for="f-dest-app">Aplicación destacada</label><input type="text" id="f-dest-app"></div>
+      <div><label for="f-dest-repo">Repositorio (GitHub)</label><input type="text" id="f-dest-repo"></div>
+    </div>
+    <div class="fila">
+      <div><label for="f-dest-titulo">Título del lanzamiento</label><input type="text" id="f-dest-titulo"></div>
+      <div><label for="f-dest-fecha">Fecha del conteo</label><input type="datetime-local" id="f-dest-fecha"></div>
+    </div>
+
+    <h4>🚀 Tablero de lanzamientos</h4>
+    <p class="ayuda">Pon lanzamientos nuevos, cámbialos, cancélalos o quítalos. Los que estén en «Oculto» o «Cancelado» no se ven en la página.</p>
+    <div id="lista-lanz"></div>
+    <div class="acciones-panel"><button class="btn gris" id="agregar-lanz">+ Añadir lanzamiento</button></div>
+
+    <h4>🔔 Actualizaciones por aplicación</h4>
+    <div id="lista-act"></div>
+
+    <h4>🔑 Llave de guardado (GitHub)</h4>
+    <p class="ayuda">Para que tus cambios se publiquen solos, la página guarda el tablero en tu repositorio de GitHub con una llave tuya. La llave se guarda SOLO en este teléfono, nunca en la página. Si aún no tienes tu llave, tu asistente te guía a crearla en 4 pasos.</p>
+    <label for="f-token">Tu llave de GitHub (empieza con github_pat_…)</label>
+    <input type="password" id="f-token" autocomplete="off" placeholder="Pega aquí tu llave">
+    <label class="switch"><input type="checkbox" id="f-recordar" checked> Recordar la llave en este teléfono</label>
+
+    <div class="acciones-panel">
+      <button class="btn" id="guardar">💾 Guardar y publicar</button>
+      <button class="btn gris" id="ver-pagina">Ver la página</button>
+      <button class="btn peligro" id="salir">Salir del panel</button>
+    </div>
+    <p class="estado" id="panel-estado"></p>
+  </div>
+</div>
+
 <script>
+var REPO = 'luismiguel38338-cmd/lanzamientos-lm-produce';
+var CONFIG_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/config.json';
+
+var DEFECTO = {
+  anuncio: '',
+  destacado: { app: 'Retumbón RD', titulo: 'Versión completa', fecha: '2026-12-15T00:00:00-04:00', repo: 'retumbero-rd' },
+  lanzamientos: [
+    { app: 'Retumbón RD', titulo: 'Versión completa', version: '', fecha: '2026-12-15', estado: 'conteo', repo: 'retumbero-rd' },
+    { app: 'CableLink RD', titulo: 'Sincronización inalámbrica', version: 'v1.3.0', fecha: '2026-12-07', estado: 'publicado', repo: 'cablelink-rd' },
+    { app: 'Stickers con Audio', titulo: 'Versión completa', version: 'v1.0.0', fecha: '2026-12-05', estado: 'publicado', repo: 'App' }
+  ],
+  actualizaciones: {
+    'retumbero-rd': { salio: false, version: '' },
+    'cablelink-rd': { salio: true, version: 'v1.3.0' },
+    'App': { salio: true, version: 'v1.0.0' },
+    'Car-audio-': { salio: false, version: '' }
+  }
+};
+var CFG = JSON.parse(JSON.stringify(DEFECTO));
+var NOMBRES_REPO = { 'retumbero-rd': 'Retumbón RD', 'cablelink-rd': 'CableLink RD', 'App': 'Stickers con Audio', 'Car-audio-': 'Car Audio DSP Pro' };
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fechaLarga(iso){
+  try{
+    var d = new Date(iso);
+    var meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    return d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear();
+  }catch(e){ return iso; }
+}
+
+/* ---------- render público ---------- */
+var destinoTs = 0;
+function aplicarConfig(){
+  // anuncio
+  var an = document.getElementById('anuncio');
+  if(CFG.anuncio && CFG.anuncio.trim()){ an.textContent = CFG.anuncio; an.classList.add('visible'); } else { an.classList.remove('visible'); }
+  // destacado
+  var d = CFG.destacado || DEFECTO.destacado;
+  var partes = d.app.split(' ');
+  document.getElementById('hero-app').innerHTML = esc(partes.slice(0,-1).join(' ') || d.app) + ' <span class="rojo">' + esc(partes.length>1 ? partes[partes.length-1] : '') + '</span>';
+  document.getElementById('hero-lema').innerHTML = 'Llega la <b>' + esc(d.titulo||'') + '</b> de <b>' + esc(d.app) + '</b> — el lanzamiento oficial de LM Produce.';
+  document.getElementById('conteo-titulo').textContent = 'CUENTA REGRESIVA · ' + fechaLarga(d.fecha).toUpperCase();
+  document.getElementById('hero-btn').href = 'https://github.com/luismiguel38338-cmd/' + (d.repo||'retumbero-rd') + '/releases';
+  document.getElementById('bm-app').textContent = d.app.toUpperCase();
+  destinoTs = new Date(d.fecha).getTime();
+  // tablero
+  var tb = document.getElementById('tablero');
+  var visibles = (CFG.lanzamientos||[]).filter(function(l){ return l.estado === 'conteo' || l.estado === 'publicado'; });
+  if(!visibles.length){ tb.innerHTML = '<div class="vacio">Todavía no hay lanzamientos anunciados.</div>'; }
+  else{
+    tb.innerHTML = visibles.map(function(l){
+      var chip = l.estado === 'conteo'
+        ? '<span class="chip rojo">⏳ En conteo · ' + esc(fechaLarga(l.fecha)) + '</span>'
+        : '<span class="chip rojo">' + esc(l.version || 'Publicado') + (l.titulo ? ' · ' + esc(l.titulo) : '') + '</span>';
+      return '<article class="tarjeta"><h3>' + esc(l.app) + '</h3>' + chip +
+        '<p>' + esc(l.titulo || '') + (l.fecha ? ' — ' + esc(fechaLarga(l.fecha)) + '.' : '.') + '</p>' +
+        '<div class="acciones"><a class="btn chico" href="https://github.com/luismiguel38338-cmd/' + esc(l.repo||'') + '/releases" target="_blank" rel="noopener">Ver en GitHub</a></div></article>';
+    }).join('');
+  }
+  // insignias de actualización en tarjetas
+  document.querySelectorAll('[data-repo]').forEach(function(card){
+    var repo = card.getAttribute('data-repo');
+    var act = (CFG.actualizaciones||{})[repo];
+    var b = card.querySelector('.js-nuevo');
+    if(b){ if(act && act.salio){ b.textContent = '🔔 ¡Actualización ' + (act.version||'') + ' disponible!'; b.style.display = ''; } else { b.style.display = 'none'; } }
+  });
+  tick();
+}
+
+/* ---------- conteo ---------- */
+function dos(n){ return String(n).padStart(2,'0'); }
+function poner(id, v){
+  var e = document.getElementById(id);
+  if(e && e.textContent !== v){ e.textContent = v; e.classList.remove('pulso'); void e.offsetWidth; e.classList.add('pulso'); }
+}
+function tick(){
+  if(!destinoTs) return;
+  var falta = destinoTs - Date.now();
+  if(falta <= 0){ poner('d','00'); poner('h','00'); poner('m','00'); poner('s','00'); document.getElementById('bm-dias').textContent = '¡ya llegó!'; return; }
+  var d = Math.floor(falta/86400000), h = Math.floor(falta/3600000)%24, m = Math.floor(falta/60000)%60, s = Math.floor(falta/1000)%60;
+  poner('d', dos(d)); poner('h', dos(h)); poner('m', dos(m)); poner('s', dos(s));
+  document.getElementById('bm-dias').textContent = d + (d===1 ? ' día' : ' días');
+}
+setInterval(tick, 1000);
+
+/* ---------- marquesina (lenta) ---------- */
 (function(){
   var t = 'RETUMBÓN RD <b>•</b> CABLELINK RD <b>•</b> STICKERS CON AUDIO <b>•</b> CAR AUDIO DSP PRO <b>•</b> LM PRODUCE <b>•</b> ';
   document.getElementById('pista').innerHTML = '<span>'+t.repeat(4)+'</span><span>'+t.repeat(4)+'</span>';
 })();
 
-var destino = new Date('2026-12-15T00:00:00-04:00').getTime();
-function dos(n){ return String(n).padStart(2,'0'); }
-function poner(id, v){
-  var e = document.getElementById(id);
-  if(e.textContent !== v){ e.textContent = v; e.classList.remove('pulso'); void e.offsetWidth; e.classList.add('pulso'); }
-}
-function tick(){
-  var falta = destino - Date.now();
-  if(falta <= 0){
-    poner('d','00'); poner('h','00'); poner('m','00'); poner('s','00');
-    document.getElementById('bm-dias').textContent = '¡ya llegó!';
-    return;
-  }
-  var d = Math.floor(falta/86400000), h = Math.floor(falta/3600000)%24, m = Math.floor(falta/60000)%60, s = Math.floor(falta/1000)%60;
-  poner('d', dos(d)); poner('h', dos(h)); poner('m', dos(m)); poner('s', dos(s));
-  document.getElementById('bm-dias').textContent = d + (d===1 ? ' día' : ' días');
-}
-tick(); setInterval(tick, 1000);
-
+/* ---------- aparición al desplazar ---------- */
 var io = new IntersectionObserver(function(es){
   es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
 },{threshold:.12});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
-document.querySelectorAll('[data-repo]').forEach(function(card){
-  var repo = card.getAttribute('data-repo');
-  fetch('https://api.github.com/repos/luismiguel38338-cmd/' + repo + '/releases/latest', {headers:{'Accept':'application/vnd.github+json'}})
+/* ---------- versiones en vivo desde GitHub ---------- */
+function versionesEnVivo(){
+  document.querySelectorAll('[data-repo]').forEach(function(card){
+    var repo = card.getAttribute('data-repo');
+    fetch('https://api.github.com/repos/luismiguel38338-cmd/' + repo + '/releases/latest', {headers:{'Accept':'application/vnd.github+json'}})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(rel){
+        if(!rel) return;
+        var chip = card.querySelector('.js-version');
+        if(chip && rel.tag_name && repo !== 'retumbero-rd') chip.textContent = rel.tag_name + (rel.name ? ' · ' + rel.name : '');
+        var btn = card.querySelector('.js-download');
+        var apk = (rel.assets||[]).find(function(a){ return /\.apk$/i.test(a.name); });
+        if(btn && apk) btn.href = apk.browser_download_url;
+      })
+      .catch(function(){});
+  });
+}
+
+/* ---------- cargar config en vivo (con respaldo integrado) ---------- */
+function cargarConfig(){
+  fetch(CONFIG_URL + '?t=' + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(rel){
-      if(!rel) return;
-      var chip = card.querySelector('.js-version');
-      if(chip && rel.tag_name) chip.textContent = rel.tag_name + (rel.name ? ' · ' + rel.name : '');
-      var btn = card.querySelector('.js-download');
-      var apk = (rel.assets||[]).find(function(a){ return /\.apk$/i.test(a.name); });
-      if(btn && apk) btn.href = apk.browser_download_url;
-    })
-    .catch(function(){});
+    .then(function(json){ if(json){ CFG = Object.assign(JSON.parse(JSON.stringify(DEFECTO)), json); } aplicarConfig(); })
+    .catch(function(){ aplicarConfig(); });
+}
+aplicarConfig();
+cargarConfig();
+versionesEnVivo();
+document.getElementById('anio').textContent = new Date().getFullYear();
+
+/* ================= PANEL DE CONTROL ================= */
+var $ = function(id){ return document.getElementById(id); };
+function abrir(id){ $(id).classList.add('abierto'); }
+function cerrar(id){ $(id).classList.remove('abierto'); }
+document.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', function(){ cerrar('modal-clave'); }); });
+
+$('abrir-control').addEventListener('click', function(){
+  $('clave-estado').textContent = '';
+  $('clave-ayuda').textContent = localStorage.getItem('lmp_pin')
+    ? 'Escribe tu clave de dueño para entrar. Solo tú ves este panel; los usuarios nunca lo ven.'
+    : 'Primera vez: crea tu clave de dueño (la que tú quieras, apúntala bien). Solo tú ves este panel.';
+  $('pin').value = '';
+  abrir('modal-clave');
+});
+$('entrar').addEventListener('click', function(){
+  var pin = $('pin').value.trim();
+  var guardado = localStorage.getItem('lmp_pin');
+  if(!guardado){ if(pin.length < 4){ $('clave-estado').textContent = 'La clave debe tener al menos 4 caracteres.'; $('clave-estado').className = 'estado error'; return; }
+    localStorage.setItem('lmp_pin', pin); }
+  else if(pin !== guardado){ $('clave-estado').textContent = 'Clave incorrecta.'; $('clave-estado').className = 'estado error'; return; }
+  cerrar('modal-clave'); llenarPanel(); abrir('modal-panel');
 });
 
-document.getElementById('anio').textContent = new Date().getFullYear();
+function fechaInput(iso){
+  if(!iso) return '';
+  var d = new Date(iso); if(isNaN(d)) return '';
+  var p = function(n){ return String(n).padStart(2,'0'); };
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function llenarPanel(){
+  $('f-anuncio').value = CFG.anuncio || '';
+  $('f-dest-app').value = CFG.destacado.app || '';
+  $('f-dest-repo').value = CFG.destacado.repo || '';
+  $('f-dest-titulo').value = CFG.destacado.titulo || '';
+  $('f-dest-fecha').value = fechaInput(CFG.destacado.fecha);
+  $('f-token').value = localStorage.getItem('lmp_token') || '';
+  dibujarLanz(); dibujarAct();
+  $('panel-estado').textContent = '';
+}
+function dibujarLanz(){
+  var c = $('lista-lanz'); c.innerHTML = '';
+  (CFG.lanzamientos||[]).forEach(function(l, i){
+    var div = document.createElement('div'); div.className = 'lanz-item';
+    div.innerHTML =
+      '<div class="cab"><b>' + esc(l.app || 'Lanzamiento') + '</b><button class="btn peligro chico" data-quitar="' + i + '">Quitar</button></div>' +
+      '<div class="fila"><div><label>Aplicación</label><input data-l="app" data-i="' + i + '" value="' + esc(l.app) + '"></div>' +
+      '<div><label>Repositorio</label><input data-l="repo" data-i="' + i + '" value="' + esc(l.repo) + '"></div></div>' +
+      '<div class="fila"><div><label>Título</label><input data-l="titulo" data-i="' + i + '" value="' + esc(l.titulo) + '"></div>' +
+      '<div><label>Versión</label><input data-l="version" data-i="' + i + '" value="' + esc(l.version) + '" placeholder="v1.0.0"></div></div>' +
+      '<div class="fila"><div><label>Fecha</label><input type="date" data-l="fecha" data-i="' + i + '" value="' + esc((l.fecha||'').slice(0,10)) + '"></div>' +
+      '<div><label>Estado</label><select data-l="estado" data-i="' + i + '">' +
+        ['conteo','publicado','cancelado','oculto'].map(function(e){ return '<option value="' + e + '"' + (l.estado===e?' selected':'') + '>' + e + '</option>'; }).join('') +
+      '</select></div></div>';
+    c.appendChild(div);
+  });
+  c.querySelectorAll('[data-quitar]').forEach(function(b){ b.addEventListener('click', function(){ leerPanel(); CFG.lanzamientos.splice(+b.getAttribute('data-quitar'), 1); dibujarLanz(); }); });
+}
+function dibujarAct(){
+  var c = $('lista-act'); c.innerHTML = '';
+  Object.keys(NOMBRES_REPO).forEach(function(repo){
+    var a = (CFG.actualizaciones||{})[repo] || { salio:false, version:'' };
+    var div = document.createElement('div'); div.className = 'lanz-item';
+    div.innerHTML = '<div class="cab"><b>' + esc(NOMBRES_REPO[repo]) + '</b></div>' +
+      '<label class="switch"><input type="checkbox" data-a="salio" data-repo="' + repo + '"' + (a.salio ? ' checked' : '') + '> Salió actualización</label>' +
+      '<label>Versión de la actualización</label><input data-a="version" data-repo="' + repo + '" value="' + esc(a.version) + '" placeholder="v1.4.0">';
+    c.appendChild(div);
+  });
+}
+function leerPanel(){
+  CFG.anuncio = $('f-anuncio').value;
+  CFG.destacado = { app: $('f-dest-app').value, repo: $('f-dest-repo').value, titulo: $('f-dest-titulo').value,
+    fecha: $('f-dest-fecha').value ? new Date($('f-dest-fecha').value).toISOString() : CFG.destacado.fecha };
+  document.querySelectorAll('[data-l]').forEach(function(inp){
+    var i = +inp.getAttribute('data-i'), k = inp.getAttribute('data-l');
+    if(CFG.lanzamientos[i]) CFG.lanzamientos[i][k] = inp.value;
+  });
+  document.querySelectorAll('[data-a]').forEach(function(inp){
+    var repo = inp.getAttribute('data-repo'), k = inp.getAttribute('data-a');
+    CFG.actualizaciones[repo] = CFG.actualizaciones[repo] || { salio:false, version:'' };
+    CFG.actualizaciones[repo][k] = (k === 'salio') ? inp.checked : inp.value;
+  });
+}
+$('agregar-lanz').addEventListener('click', function(){
+  leerPanel();
+  CFG.lanzamientos.push({ app: 'Nueva app', titulo: '', version: '', fecha: '', estado: 'oculto', repo: '' });
+  dibujarLanz();
+});
+$('ver-pagina').addEventListener('click', function(){ leerPanel(); aplicarConfig(); cerrar('modal-panel'); window.scrollTo({top:0, behavior:'smooth'}); });
+$('salir').addEventListener('click', function(){ cerrar('modal-panel'); });
+
+function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+$('guardar').addEventListener('click', function(){
+  leerPanel();
+  var token = $('f-token').value.trim();
+  var est = $('panel-estado');
+  if(!token){ est.textContent = 'Falta tu llave de GitHub: pégala arriba para poder publicar los cambios. Tu asistente te guía a crearla.'; est.className = 'estado error'; return; }
+  if($('f-recordar').checked) localStorage.setItem('lmp_token', token); else localStorage.removeItem('lmp_token');
+  est.textContent = 'Guardando en tu GitHub…'; est.className = 'estado';
+  var api = 'https://api.github.com/repos/' + REPO + '/contents/config.json';
+  var cab = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
+  fetch(api, { headers: cab })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(actual){
+      var cuerpo = { message: 'Panel de control: actualización de lanzamientos', content: b64utf8(JSON.stringify(CFG, null, 2)) };
+      if(actual && actual.sha) cuerpo.sha = actual.sha;
+      return fetch(api, { method: 'PUT', headers: cab, body: JSON.stringify(cuerpo) });
+    })
+    .then(function(r){
+      if(r.ok){ est.textContent = '✅ Guardado y publicado. La página pública se actualiza en 1–2 minutos para todos.'; est.className = 'estado ok'; aplicarConfig(); }
+      else { est.textContent = 'GitHub no aceptó la llave (revisa que sea la correcta y tenga permiso de escritura en este repositorio).'; est.className = 'estado error'; }
+    })
+    .catch(function(){ est.textContent = 'No se pudo conectar con GitHub. Revisa tu internet e inténtalo de nuevo.'; est.className = 'estado error'; });
+});
 </script>
 </body>
 </html>
