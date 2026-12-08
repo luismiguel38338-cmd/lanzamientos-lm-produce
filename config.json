@@ -1,17 +1,17 @@
 {
-  "anuncio": "🎉 ¡Bienvenidos a LM Produce! Gracias por ser parte de esta comunidad.",
+  "anuncio": "🛠️ Estamos en mantenimiento. Volvemos en un momento. ¡Gracias por tu paciencia!",
   "anuncioProgramado": {
     "texto": "",
     "tipo": "general",
     "desde": "",
     "hasta": "",
-    "activo": true
+    "activo": false
   },
   "destacado": {
     "app": "Retumbón RD",
     "repo": "retumbero-rd",
     "titulo": "Versión completa",
-    "fecha": "2026-12-15T04:00:00-04:00"
+    "fecha": "2026-12-15T04:00:00.000Z"
   },
   "lanzamientos": [
     {
@@ -63,7 +63,7 @@
       "nombre": "LM Store",
       "repo": "lm-store",
       "descripcion": "La tienda oficial de LM Produce: instala y actualiza todas las aplicaciones desde un solo lugar",
-      "version": "v1.2.1",
+      "version": "v1.3.0",
       "build": "",
       "estado": "disponible",
       "github": "https://github.com/luismiguel38338-cmd/lm-store",
@@ -122,5 +122,11 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-08T22:50:37.640Z"
+  "actualizado": "2026-12-08T21:11:28.171Z",
+  "bloqueoDescargas": true,
+  "tienda": {
+    "ultimaVersion": "1.3.0",
+    "forzar": false,
+    "mensaje": "✅ PRUEBA SUPERADA: tu tienda está conectada con tu página. Este mensaje salió de tu panel de control — el sistema SÍ funciona."
+  }
 }
