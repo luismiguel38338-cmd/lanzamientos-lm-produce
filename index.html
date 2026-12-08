@@ -177,6 +177,14 @@ footer{border-top:1px solid var(--linea);margin-top:3.4rem;background:#090909}
 .tab-pag.activa{display:block}
 .stat-fila{display:flex;justify-content:space-between;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c;font-size:.92rem}
 .stat-fila b{font-family:'Archivo'}
+.usu-item{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linea);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:#0c0c0c}
+.usu-item img,.usu-letra{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.usu-letra{display:flex;align-items:center;justify-content:center;background:#262626;font-family:'Archivo';font-size:1.1rem}
+.usu-datos{flex:1;min-width:0}
+.usu-datos b{font-family:'Archivo';display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.usu-datos small{color:var(--suave);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ddc84;margin-right:.3rem}
+.punto.fuera{background:#555}
 .novedad-box{max-width:1200px;margin:0 auto;padding:0 1.1rem}
 .novedad-in{border:1px dashed #3d3d3d;border-radius:16px;padding:1rem 1.2rem;color:var(--gris);display:none}
 .novedad-in.visible{display:block}
@@ -572,6 +580,7 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <button data-tab="stats">📊 Descargas</button>
       <button data-tab="llave">🔑 Llave</button>
       <button data-tab="soporte">📥 Soporte</button>
+      <button data-tab="usuarios">👥 Usuarios</button>
     </div>
 
     <div class="tab-pag activa" id="tab-lanz">
@@ -624,11 +633,21 @@ body.bloqueado .menu, body.bloqueado .menu-fondo{display:none!important}
       <div class="acciones-panel"><button class="btn gris" id="refrescar-soporte">🔄 Actualizar lista</button></div>
     </div>
 
+    <div class="tab-pag" id="tab-usuarios">
+      <h4>👥 Usuarios de la página</h4>
+      <p class="ayuda">Aquí ves quién está en tu página en tiempo real y a todos los registrados. Si bloqueas a alguien, sale de la página al momento y no puede volver a entrar hasta que lo readmitas. Solo tú, el dueño, ves esto.</p>
+      <h4>🟢 En línea ahora</h4>
+      <div id="lista-enlinea"><p class="ayuda">Cargando…</p></div>
+      <h4>👥 Todos los usuarios</h4>
+      <div id="lista-usuarios"><p class="ayuda">Cargando…</p></div>
+      <div class="acciones-panel"><button class="btn gris" id="refrescar-usuarios">🔄 Actualizar lista</button></div>
+    </div>
+
     <div class="acciones-panel">
       <button class="btn" id="guardar">💾 Guardar y publicar</button>
       <button class="btn gris" id="ver-pagina">Ver la página</button>
       <button class="btn gris" id="copiar-enlace">📋 Copiar enlace</button>
-      <a class="btn gris" href="https://console.firebase.google.com/project/lm-produce-lanzamientos/authentication/users" target="_blank" rel="noopener">👥 Usuarios registrados</a>
+      <button class="btn gris" id="ir-usuarios">👥 Usuarios en la página</button>
       <button class="btn peligro" id="salir">Salir del panel</button>
     </div>
     <p class="estado" id="panel-estado"></p>
@@ -965,6 +984,7 @@ document.querySelectorAll('[data-tab]').forEach(function(b){
     document.getElementById('tab-' + b.getAttribute('data-tab')).classList.add('activa');
     if(b.getAttribute('data-tab') === 'stats') cargarStats();
     if(b.getAttribute('data-tab') === 'soporte') cargarSoporte();
+    if(b.getAttribute('data-tab') === 'usuarios') cargarUsuarios();
   });
 });
 
@@ -1026,6 +1046,72 @@ function cargarSoporte(){
 }
 var btnSop = document.getElementById('refrescar-soporte');
 if(btnSop) btnSop.addEventListener('click', cargarSoporte);
+
+/* ---------- usuarios en tiempo real y bloqueos (solo el dueño) ---------- */
+function hace(t){
+  if(!t) return 'sin registro';
+  var s = Math.floor((Date.now() - t) / 1000);
+  if(s < 60) return 'ahora mismo';
+  if(s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+  if(s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h';
+  return 'hace ' + Math.floor(s / 86400) + ' días';
+}
+function cargarUsuarios(){
+  var ze = $('lista-enlinea'), zu = $('lista-usuarios'); if(!ze || !zu) return;
+  if(!window.LM_USUARIOS){ ze.innerHTML = '<p class="ayuda">Inicia sesión con tu cuenta de dueño para ver los usuarios.</p>'; zu.innerHTML = ''; return; }
+  ze.innerHTML = '<p class="ayuda">Cargando…</p>'; zu.innerHTML = '<p class="ayuda">Cargando…</p>';
+  Promise.all([window.LM_USUARIOS(), window.LM_PRESENCIA(), window.LM_BLOQUEOS()]).then(function(res){
+    var enLinea = {};
+    res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea[doc.id] = d; });
+    var bloqueados = {};
+    res[2].forEach(function(doc){ bloqueados[doc.id] = doc.data(); });
+    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
+    var lista = [];
+    res[0].forEach(function(doc){ var d = doc.data() || {}; d.__uid = doc.id; lista.push(d); });
+    lista.sort(function(a, b){ return (b.ultimoAcceso || 0) - (a.ultimoAcceso || 0); });
+    var idsEnLinea = Object.keys(enLinea);
+    if(!idsEnLinea.length){ ze.innerHTML = '<p class="ayuda">Nadie en línea en este momento.</p>'; }
+    else {
+      ze.innerHTML = '';
+      idsEnLinea.forEach(function(uid){
+        var d = enLinea[uid];
+        var div = document.createElement('div'); div.className = 'usu-item';
+        div.innerHTML = '<div class="usu-datos"><b><span class="punto"></span>' + esc(d.nombre || 'Usuario') + '</b><small>' + esc(d.correo || '') + '</small></div>';
+        ze.appendChild(div);
+      });
+    }
+    if(!lista.length){ zu.innerHTML = '<p class="ayuda">Todavía no hay usuarios en la lista. Cuando alguien entre a la página, aparecerá aquí.</p>'; return; }
+    zu.innerHTML = '';
+    lista.forEach(function(d){
+      var uid = d.__uid;
+      var esDueno = duenos.indexOf((d.correo || '').toLowerCase()) >= 0;
+      var bloq = !!bloqueados[uid];
+      var on = !!enLinea[uid];
+      var div = document.createElement('div'); div.className = 'usu-item';
+      var avatar = d.foto ? '<img src="' + d.foto + '" alt="">' : '<div class="usu-letra">' + esc((d.nombre || 'U').charAt(0).toUpperCase()) + '</div>';
+      var estadoTxt = bloq ? '🚫 Bloqueado' : (on ? '<span class="punto"></span>En línea ahora' : '<span class="punto fuera"></span>Última vez: ' + hace(d.ultimoAcceso));
+      div.innerHTML = avatar + '<div class="usu-datos"><b>' + esc(d.nombre || 'Sin nombre') + '</b><small>' + esc(d.correo || '') + '</small><small>' + estadoTxt + '</small></div>';
+      if(esDueno){
+        var sp = document.createElement('span'); sp.className = 'ayuda'; sp.textContent = '👑 Dueño'; div.appendChild(sp);
+      } else {
+        var b = document.createElement('button');
+        b.className = 'btn ' + (bloq ? 'gris' : 'peligro') + ' chico';
+        b.textContent = bloq ? '✅ Readmitir' : '🚫 Bloquear';
+        b.addEventListener('click', function(){
+          b.disabled = true; b.textContent = 'Un momento…';
+          var op = bloq ? window.LM_DESBLOQUEAR(uid) : window.LM_BLOQUEAR(uid, { correo: d.correo || '', nombre: d.nombre || '', fecha: Date.now() });
+          op.then(cargarUsuarios).catch(function(){ b.disabled = false; b.textContent = 'Reintentar'; });
+        });
+        div.appendChild(b);
+      }
+      zu.appendChild(div);
+    });
+  }).catch(function(){ ze.innerHTML = '<p class="ayuda">No se pudieron cargar los usuarios. Entra con tu cuenta de dueño e inténtalo de nuevo.</p>'; zu.innerHTML = ''; });
+}
+var btnUsu = document.getElementById('refrescar-usuarios');
+if(btnUsu) btnUsu.addEventListener('click', cargarUsuarios);
+var btnIrUsu = document.getElementById('ir-usuarios');
+if(btnIrUsu) btnIrUsu.addEventListener('click', function(){ var t = document.querySelector('[data-tab="usuarios"]'); if(t) t.click(); });
 
 var btnStats = document.getElementById('refrescar-stats');
 if(btnStats) btnStats.addEventListener('click', cargarStats);
@@ -1236,7 +1322,8 @@ $('s-enviar').addEventListener('click', function(){
     cargarFoto(user.uid);
     var cw = $a('campana-wrap'); if(cw) cw.classList.add('visible');
     var mc = $a('abrir-control');
-    if(mc) mc.style.display = (user.email === 'luismiguelmartinezcabrera0@gmail.com' || user.email === 'luismiguel4953@gmail.com') ? '' : 'none';
+    if(mc) mc.style.display = (user.email === 'luismiguelmartinezcabrera0@gmail.com' || user.email === 'luismiguel4953@gmail.com' || user.email === 'luos6782@gmail.com') ? '' : 'none';
+    vigilarSesion(user);
   }
 
   /* ---------- Mi perfil: nombre y foto ---------- */
@@ -1246,7 +1333,7 @@ $('s-enviar').addEventListener('click', function(){
     $a('p-correo').value = u.email || '';
     var desde = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
     $a('p-desde').textContent = desde ? desde.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com'];
+    var duenos = ['luismiguelmartinezcabrera0@gmail.com', 'luismiguel4953@gmail.com', 'luos6782@gmail.com'];
     $a('p-rol').textContent = duenos.indexOf((u.email || '').toLowerCase()) >= 0 ? '👑 Dueño de LM Produce' : 'Usuario';
     $a('p-foto').value = '';
     $a('p-estado').textContent = '';
@@ -1265,6 +1352,33 @@ $('s-enviar').addEventListener('click', function(){
   window.LM_SOPORTE = function(datos){ return db.collection('soporte').add(datos); };
   window.LM_SOPORTE_LISTA = function(){ return db.collection('soporte').orderBy('fecha', 'desc').limit(30).get(); };
   window.LM_SOPORTE_BORRAR = function(id){ return db.collection('soporte').doc(id).delete(); };
+  window.LM_USUARIOS = function(){ return db.collection('usuarios').get(); };
+  window.LM_PRESENCIA = function(){ return db.collection('presencia').get(); };
+  window.LM_BLOQUEOS = function(){ return db.collection('bloqueos').get(); };
+  window.LM_BLOQUEAR = function(uid, datos){ return db.collection('bloqueos').doc(uid).set(datos); };
+  window.LM_DESBLOQUEAR = function(uid){ return db.collection('bloqueos').doc(uid).delete(); };
+
+  /* ---------- presencia en tiempo real y bloqueo del administrador ---------- */
+  var latido = null, dejarDeVigilar = null, uidActivo = null;
+  function vigilarSesion(user){
+    if(uidActivo === user.uid) return;
+    uidActivo = user.uid;
+    var datos = { nombre: user.displayName || (user.email || '').split('@')[0], correo: user.email || '', ultimoAcceso: Date.now() };
+    db.collection('usuarios').doc(user.uid).set(datos, { merge: true }).catch(function(){});
+    function pulso(){ db.collection('presencia').doc(user.uid).set({ nombre: datos.nombre, correo: datos.correo, t: Date.now() }).catch(function(){}); }
+    pulso();
+    if(latido) clearInterval(latido);
+    latido = setInterval(pulso, 30000);
+    if(dejarDeVigilar) dejarDeVigilar();
+    dejarDeVigilar = db.collection('bloqueos').doc(user.uid).onSnapshot(function(doc){
+      if(doc.exists){ window.__bloqueadoMsg = true; auth.signOut(); }
+    }, function(){});
+  }
+  function cerrarSesionLocal(){
+    if(latido){ clearInterval(latido); latido = null; }
+    if(dejarDeVigilar){ dejarDeVigilar(); dejarDeVigilar = null; }
+    if(uidActivo){ var u0 = uidActivo; uidActivo = null; db.collection('presencia').doc(u0).delete().catch(function(){}); }
+  }
   var fotoCache = '';
   function cargarFoto(uid){
     db.collection('usuarios').doc(uid).get().then(function(doc){
@@ -1334,9 +1448,14 @@ $('s-enviar').addEventListener('click', function(){
 
   auth.onAuthStateChanged(function(user){
     window.LM_USER = user || null;
-    if(user && user.emailVerified){ desbloquear(user); }
+    if(user && user.emailVerified){
+      db.collection('bloqueos').doc(user.uid).get().then(function(doc){
+        if(doc.exists){ window.__bloqueadoMsg = true; auth.signOut(); }
+        else { desbloquear(user); }
+      }).catch(function(){ desbloquear(user); });
+    }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
+    else { cerrarSesionLocal(); document.body.classList.add('bloqueado'); mostrarAcceso(); if(window.__bloqueadoMsg){ window.__bloqueadoMsg = false; estado('🚫 Tu acceso a esta página fue retirado por el administrador.'); } var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; var cw2 = $a('campana-wrap'); if(cw2) cw2.classList.remove('visible'); var zp2 = $a('zona-perfil'); if(zp2) zp2.classList.remove('visible'); }
   });
 })();
 </script>
