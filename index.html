@@ -1060,6 +1060,12 @@ $('s-enviar').addEventListener('click', function(){
   var modo = 'entrar';
 
   function estado(txt, ok){ var e = $a('a-estado'); e.textContent = txt; e.className = 'estado ' + (ok ? 'ok' : 'error'); }
+  var vigia = null;
+  function vigilar(){
+    clearTimeout(vigia);
+    vigia = setTimeout(function(){ cargando(false); estado('Está tardando demasiado. Revisa tu conexión a internet y toca el botón otra vez.'); }, 25000);
+  }
+  function noVigilar(){ clearTimeout(vigia); }
   function cargando(on, txt){
     var b = $a('a-boton');
     b.disabled = on;
@@ -1096,25 +1102,26 @@ $('s-enviar').addEventListener('click', function(){
     var correo = $a('a-correo').value.trim(), clave = $a('a-clave').value;
     if(!correo || !clave){ estado('Escribe tu correo y tu contraseña.'); return; }
     if(modo === 'registro'){
-      cargando(true, 'Creando tu cuenta…');
+      cargando(true, 'Creando tu cuenta…'); vigilar();
       var nombre = ($a('a-nombre').value || '').trim();
       auth.createUserWithEmailAndPassword(correo, clave)
         .then(function(cred){
+          noVigilar();
           var paso = nombre ? cred.user.updateProfile({ displayName: nombre }) : Promise.resolve();
           return paso.then(function(){ return cred.user.sendEmailVerification(); }).then(function(){
             cargando(false);
             mostrarVerifica('Cuenta creada. Revisa tu correo y toca el enlace de verificación.');
           });
         })
-        .catch(function(err){ cargando(false);
+        .catch(function(err){ noVigilar(); cargando(false);
           if(err.code === 'auth/email-already-in-use'){ pestana('entrar'); estado('Ese correo ya tiene una cuenta. Ya te pasé a Iniciar sesión: escribe tu contraseña y toca Entrar.'); }
           else { estado(errorAmable(err.code)); }
         });
     } else {
-      cargando(true, 'Verificando tu correo y contraseña…');
+      cargando(true, 'Verificando tu correo y contraseña…'); vigilar();
       auth.signInWithEmailAndPassword(correo, clave)
-        .then(function(){ cargando(false); })
-        .catch(function(err){ cargando(false); estado(errorAmable(err.code)); });
+        .then(function(){ noVigilar(); cargando(false); })
+        .catch(function(err){ noVigilar(); cargando(false); estado(errorAmable(err.code)); });
     }
   });
   $a('a-olvido').addEventListener('click', function(ev){
