@@ -194,6 +194,14 @@ body.bloqueado .puerta{display:flex}
 .puerta .estado{text-align:center}
 .enlace-chico{display:block;text-align:center;margin-top:.8rem;color:var(--gris);font-size:.86rem;font-weight:600}
 .enlace-chico:hover{color:#fff}
+
+.chip-usuario{display:none;align-items:center;gap:.55rem;margin-left:.6rem}
+.chip-usuario.visible{display:inline-flex}
+.chip-usuario img,.avatar-letra{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--rojo)}
+.avatar-letra{display:inline-flex;align-items:center;justify-content:center;background:var(--rojo);color:#fff;font-family:'Archivo';font-weight:900}
+.chip-usuario .u-nombre{font-weight:700;font-size:.88rem;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perfil-foto{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--rojo);display:block;margin:.4rem auto}
+.perfil-foto-letra{width:96px;height:96px;border-radius:50%;background:var(--rojo);color:#fff;font-family:'Archivo';font-weight:900;font-size:2.2rem;display:flex;align-items:center;justify-content:center;margin:.4rem auto;border:3px solid var(--rojo)}
 @media (max-width:820px){
   .nav-links{display:none}
   .hero{padding-top:2.1rem}
@@ -228,6 +236,8 @@ body.bloqueado .puerta{display:flex}
       <button id="tab-registro">Crear cuenta</button>
     </div>
     <div id="form-acceso">
+      <div id="campo-nombre" style="display:none"><label for="a-nombre">Tu nombre</label>
+      <input type="text" id="a-nombre" autocomplete="name" placeholder="Ej.: Juan Pérez"></div>
       <label for="a-correo">Correo electrónico</label>
       <input type="email" id="a-correo" autocomplete="email" placeholder="tucorreo@ejemplo.com">
       <label for="a-clave">Contraseña</label>
@@ -256,6 +266,8 @@ body.bloqueado .puerta{display:flex}
       <a href="#apps">Aplicaciones</a>
     </nav>
     <a class="btn btn-github" href="https://github.com/luismiguel38338-cmd" target="_blank" rel="noopener">GitHub ↗</a>
+    <span class="chip-usuario" id="chip-usuario"><span id="chip-avatar"></span><span class="u-nombre" id="chip-nombre"></span></span>
+    <button class="btn fantasma" id="mi-perfil" style="display:none;padding:.55rem 1.05rem;font-size:.88rem">Mi perfil</button>
     <button class="btn fantasma" id="salir-sesion" style="display:none;padding:.55rem 1.05rem;font-size:.88rem">Salir</button>
   </div>
 </header>
@@ -414,6 +426,26 @@ body.bloqueado .puerta{display:flex}
       <button class="btn gris" data-cerrar-soporte>Cerrar</button>
     </div>
     <p class="estado" id="s-estado"></p>
+  </div>
+</div>
+
+
+<!-- Mi perfil -->
+<div class="modal" id="modal-perfil">
+  <div class="hoja">
+    <h3>👤 Mi perfil</h3>
+    <div id="perfil-foto-zona"></div>
+    <label for="p-nombre">Tu nombre</label>
+    <input type="text" id="p-nombre" autocomplete="name">
+    <label>Tu correo</label>
+    <input type="email" id="p-correo" disabled>
+    <label for="p-foto">Tu foto de perfil</label>
+    <input type="file" id="p-foto" accept="image/*">
+    <div class="acciones-panel">
+      <button class="btn" id="p-guardar">💾 Guardar perfil</button>
+      <button class="btn gris" data-cerrar-perfil>Cerrar</button>
+    </div>
+    <p class="estado" id="p-estado"></p>
   </div>
 </div>
 
@@ -882,6 +914,7 @@ $('s-enviar').addEventListener('click', function(){
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   var firebaseConfig = {
@@ -912,6 +945,7 @@ $('s-enviar').addEventListener('click', function(){
     $a('tab-entrar').classList.toggle('activa', m === 'entrar');
     $a('tab-registro').classList.toggle('activa', m === 'registro');
     $a('a-clave').setAttribute('autocomplete', m === 'entrar' ? 'current-password' : 'new-password');
+    $a('campo-nombre').style.display = (m === 'registro') ? '' : 'none';
     cargando(false);
     estado('');
   }
@@ -938,9 +972,11 @@ $('s-enviar').addEventListener('click', function(){
     if(!correo || !clave){ estado('Escribe tu correo y tu contraseña.'); return; }
     if(modo === 'registro'){
       cargando(true, 'Creando tu cuenta…');
+      var nombre = ($a('a-nombre').value || '').trim();
       auth.createUserWithEmailAndPassword(correo, clave)
         .then(function(cred){
-          return cred.user.sendEmailVerification().then(function(){
+          var paso = nombre ? cred.user.updateProfile({ displayName: nombre }) : Promise.resolve();
+          return paso.then(function(){ return cred.user.sendEmailVerification(); }).then(function(){
             cargando(false);
             mostrarVerifica('Cuenta creada. Revisa tu correo y toca el enlace de verificación.');
           });
@@ -990,17 +1026,87 @@ $('s-enviar').addEventListener('click', function(){
   });
   $a('v-salir').addEventListener('click', function(ev){ ev.preventDefault(); auth.signOut(); });
 
+  function pintarUsuario(user){
+    var chip = $a('chip-usuario'), av = $a('chip-avatar'), nm = $a('chip-nombre');
+    var nombre = user.displayName || (user.email || '').split('@')[0];
+    nm.textContent = nombre;
+    if(fotoCache){ av.innerHTML = '<img src="' + fotoCache + '" alt="Tu foto">'; }
+    else if(user.photoURL){ av.innerHTML = '<img src="' + user.photoURL + '" alt="Tu foto">'; }
+    else { av.innerHTML = '<span class="avatar-letra">' + (nombre.charAt(0) || 'U').toUpperCase() + '</span>'; }
+    chip.classList.add('visible');
+    var mp = $a('mi-perfil'); if(mp) mp.style.display = '';
+  }
   function desbloquear(user){
     document.body.classList.remove('bloqueado');
     mostrarAcceso();
     var s = $a('salir-sesion'); if(s) s.style.display = '';
+    pintarUsuario(user);
+    cargarFoto(user.uid);
   }
+
+  /* ---------- Mi perfil: nombre y foto ---------- */
+  function abrirPerfil(){
+    var u = auth.currentUser; if(!u) return;
+    $a('p-nombre').value = u.displayName || '';
+    $a('p-correo').value = u.email || '';
+    $a('p-foto').value = '';
+    $a('p-estado').textContent = '';
+    var z = $a('perfil-foto-zona');
+    var nombre = u.displayName || (u.email || '').split('@')[0];
+    var foto = fotoCache || u.photoURL;
+    z.innerHTML = foto ? '<img class="perfil-foto" src="' + foto + '" alt="Tu foto de perfil">'
+                       : '<div class="perfil-foto-letra">' + (nombre.charAt(0) || 'U').toUpperCase() + '</div>';
+    $a('modal-perfil').classList.add('abierto');
+  }
+  $a('mi-perfil').addEventListener('click', abrirPerfil);
+  document.querySelectorAll('[data-cerrar-perfil]').forEach(function(b){ b.addEventListener('click', function(){ $a('modal-perfil').classList.remove('abierto'); }); });
+  var db = firebase.firestore();
+  var fotoCache = '';
+  function cargarFoto(uid){
+    db.collection('usuarios').doc(uid).get().then(function(doc){
+      if(doc.exists && doc.data().foto){ fotoCache = doc.data().foto; var u = auth.currentUser; if(u) pintarUsuario(u); }
+    }).catch(function(){});
+  }
+  function fotoReducida(file, cb){
+    var img = new Image();
+    img.onload = function(){
+      var max = 160, esc2 = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * esc2); c.height = Math.round(img.height * esc2);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      cb(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.src = URL.createObjectURL(file);
+  }
+  $a('p-guardar').addEventListener('click', function(){
+    var u = auth.currentUser; if(!u) return;
+    var est = $a('p-estado'), btn = $a('p-guardar');
+    btn.disabled = true; btn.innerHTML = '<span class="gira"></span>Guardando…';
+    var nombre = $a('p-nombre').value.trim();
+    var file = $a('p-foto').files && $a('p-foto').files[0];
+    function fin(msg){ btn.disabled = false; btn.textContent = '💾 Guardar perfil'; est.textContent = msg; est.className = 'estado ok'; pintarUsuario(auth.currentUser); abrirPerfil(); }
+    function mal(err){ btn.disabled = false; btn.textContent = '💾 Guardar perfil'; est.textContent = 'No se pudo guardar: ' + (err && err.message ? err.message : 'inténtalo de nuevo.'); est.className = 'estado error'; }
+    var datos = {};
+    if(nombre) datos.displayName = nombre;
+    if(file){
+      fotoReducida(file, function(dataUrl){
+        if(!dataUrl){ mal(); return; }
+        db.collection('usuarios').doc(u.uid).set({ foto: dataUrl, nombre: nombre || '' }, { merge: true })
+          .then(function(){ fotoCache = dataUrl; return u.updateProfile(datos); })
+          .then(function(){ fin('✅ Perfil guardado con tu foto nueva.'); })
+          .catch(mal);
+      });
+    } else {
+      u.updateProfile(datos).then(function(){ fin('✅ Perfil guardado.'); }).catch(mal);
+    }
+  });
   $a('salir-sesion').addEventListener('click', function(){ auth.signOut(); });
 
   auth.onAuthStateChanged(function(user){
     if(user && user.emailVerified){ desbloquear(user); }
     else if(user && !user.emailVerified){ mostrarVerifica('Tu cuenta existe, pero falta verificar el correo para entrar.'); }
-    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; }
+    else { document.body.classList.add('bloqueado'); mostrarAcceso(); var s = $a('salir-sesion'); if(s) s.style.display = 'none'; fotoCache = ''; var c2 = $a('chip-usuario'); if(c2) c2.classList.remove('visible'); var mp2 = $a('mi-perfil'); if(mp2) mp2.style.display = 'none'; }
   });
 })();
 </script>
