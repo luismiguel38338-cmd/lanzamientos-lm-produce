@@ -6,7 +6,7 @@
    a otro repositorio y rompería estas lecturas. Vercel cachea la respuesta
    en el borde (s-maxage), así que GitHub apenas recibe tráfico. */
 const DUENO = 'luismiguel38338-cmd';
-const REPOS = ['retumbero-rd', 'cablelink-rd', 'App', 'Car-audio-', 'lm-store'];
+const REPOS = ['retumbero-rd', 'cablelink-rd', 'App', 'Car-audio-', 'lm-store', 'lm-control-familiar'];
 const TIMEOUT_MS = 8000;
 
 async function leerRelease(repo) {
