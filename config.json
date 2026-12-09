@@ -63,7 +63,7 @@
       "nombre": "LM Store",
       "repo": "lm-store",
       "descripcion": "La tienda oficial de LM Produce: instala y actualiza todas las aplicaciones desde un solo lugar",
-      "version": "v1.4.0",
+      "version": "v1.4.1",
       "build": "",
       "estado": "disponible",
       "github": "https://github.com/luismiguel38338-cmd/lm-store",
@@ -112,6 +112,14 @@
       "estado": "disponible",
       "github": "https://github.com/luismiguel38338-cmd/Car-audio-",
       "apk": ""
+    },
+    {
+      "nombre": "LM Control Familiar",
+      "repo": "lm-control-familiar",
+      "descripcion": "Control parental estilo Family Link: sincroniza dos dispositivos con inicio de sesión de Google, panel en vivo y supervisión transparente.",
+      "version": "v0.1.0",
+      "estado": "beta",
+      "icono": "👨‍👧"
     }
   ],
   "configuracion": {
@@ -125,8 +133,8 @@
   "actualizado": "2026-12-08T21:11:28.171Z",
   "bloqueoDescargas": true,
   "tienda": {
-    "ultimaVersion": "1.4.0",
+    "ultimaVersion": "1.4.1",
     "forzar": false,
-    "mensaje": "✅ PRUEBA SUPERADA: tu tienda está conectada con tu página. Este mensaje salió de tu panel de control — el sistema SÍ funciona."
+    "mensaje": ""
   }
 }
