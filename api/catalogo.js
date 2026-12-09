@@ -52,7 +52,7 @@ module.exports = async function (req, res) {
   const apps = {};
   REPOS.forEach(function (repo, i) { apps[repo] = resultados[i]; });
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1200');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
   res.setHeader('Access-Control-Allow-Origin', '*');
   return res.status(200).json({ generado: new Date().toISOString(), apps: apps });
 };
