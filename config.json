@@ -11,7 +11,7 @@
     "app": "Retumbón RD",
     "repo": "retumbero-rd",
     "titulo": "Versión completa",
-    "fecha": "2026-12-15T04:00:00.000Z"
+    "fecha": "2026-12-15T04:00:00-04:00"
   },
   "lanzamientos": [
     {
@@ -114,12 +114,15 @@
       "apk": ""
     },
     {
+      "destacada": false,
       "nombre": "LM Control Familiar",
       "repo": "lm-control-familiar",
       "descripcion": "Control parental estilo Family Link: sincroniza dos dispositivos con inicio de sesión de Google, panel en vivo y supervisión transparente.",
       "version": "v0.1.0",
+      "build": "",
       "estado": "beta",
-      "icono": "👨‍👧"
+      "github": "",
+      "apk": ""
     }
   ],
   "configuracion": {
@@ -130,11 +133,5 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-08T21:11:28.171Z",
-  "bloqueoDescargas": true,
-  "tienda": {
-    "ultimaVersion": "1.4.2",
-    "forzar": false,
-    "mensaje": ""
-  }
+  "actualizado": "2026-12-10T22:47:35.542Z"
 }
