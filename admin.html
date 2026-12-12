@@ -160,7 +160,7 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
 
       <section class="seccion" id="sec-lanz">
         <h2>🚀 Gestión de lanzamientos</h2>
-        <p class="ayuda">El lanzamiento destacado manda en el conteo de la página principal. Ordena con las flechas.</p>
+        <p class="ayuda">El lanzamiento destacado manda en la página principal (conteo si tiene fecha; sin fecha se muestra en optimización). Ordena con las flechas.</p>
         <h3 style="margin-top:.6rem">⏳ Destacado y conteo</h3>
         <div class="fila">
           <div><label>Aplicación destacada</label><input type="text" id="d-app"></div>
@@ -168,7 +168,11 @@ canvas.graf{width:100%;height:220px;background:#0c0c0c;border:1px solid var(--li
         </div>
         <div class="fila">
           <div><label>Título del lanzamiento</label><input type="text" id="d-titulo"></div>
-          <div><label>Fecha del conteo</label><input type="datetime-local" id="d-fecha"></div>
+          <div><label>Fecha del conteo (vacía = sin fecha)</label><input type="datetime-local" id="d-fecha"></div>
+        </div>
+        <div class="fila">
+          <div><label>Estado del destacado</label><select id="d-estado"><option value="optimizacion">🛠️ En optimización (sin fecha)</option><option value="conteo">⏳ Conteo con fecha</option></select></div>
+          <div><label>Mensaje del destacado</label><input type="text" id="d-mensaje"></div>
         </div>
         <h3 style="margin-top:1rem">🚀 Tablero de lanzamientos</h3>
         <div id="lista-lanz"></div>
@@ -437,7 +441,7 @@ function cargarConfig(){
     CFG = d && typeof d === 'object' ? d : {};
     if(!Array.isArray(CFG.aplicaciones)) CFG.aplicaciones = aplicacionesDefecto();
     if(!Array.isArray(CFG.lanzamientos)) CFG.lanzamientos = [];
-    if(!CFG.destacado) CFG.destacado = { app: 'Retumbón RD', titulo: 'Versión completa', fecha: '2026-12-15T00:00:00-04:00', repo: 'retumbero-rd' };
+    if(!CFG.destacado) CFG.destacado = { app: 'Retumbón RD', titulo: 'Beta en optimización', fecha: '', estado: 'optimizacion', mensaje: 'No saldrá hasta tener una beta bien optimizada. Discord oficial en camino. Gracias por la paciencia.', repo: 'retumbero-rd' };
     if(!CFG.actualizaciones) CFG.actualizaciones = {};
     if(!CFG.configuracion) CFG.configuracion = {};
     if(!CFG.tienda || typeof CFG.tienda !== 'object') CFG.tienda = { ultimaVersion: '1.1.0', forzar: false, mensaje: '' };
@@ -455,6 +459,7 @@ function aplicacionesDefecto(){
 function pintarConfig(){
   $('d-app').value = CFG.destacado.app || ''; $('d-repo').value = CFG.destacado.repo || '';
   $('d-titulo').value = CFG.destacado.titulo || ''; $('d-fecha').value = (CFG.destacado.fecha || '').slice(0, 16);
+  $('d-estado').value = CFG.destacado.estado || (CFG.destacado.fecha ? 'conteo' : 'optimizacion'); $('d-mensaje').value = CFG.destacado.mensaje || '';
   $('an-texto').value = CFG.anuncio || '';
   var ap = CFG.anuncioProgramado || {};
   $('ap-texto').value = ap.texto || ''; $('ap-tipo').value = ap.tipo || 'general';
@@ -470,7 +475,7 @@ function pintarConfig(){
   pintarApps(); pintarLanz();
 }
 function recogerConfig(){
-  CFG.destacado = { app: $('d-app').value.trim(), repo: $('d-repo').value.trim(), titulo: $('d-titulo').value.trim(), fecha: $('d-fecha').value ? $('d-fecha').value + ':00-04:00' : CFG.destacado.fecha };
+  CFG.destacado = { app: $('d-app').value.trim(), repo: $('d-repo').value.trim(), titulo: $('d-titulo').value.trim(), estado: $('d-estado').value, mensaje: $('d-mensaje').value.trim(), fecha: $('d-estado').value === 'optimizacion' ? '' : ($('d-fecha').value ? $('d-fecha').value + ':00-04:00' : '') };
   CFG.anuncio = $('an-texto').value.trim();
   CFG.anuncioProgramado = { texto: $('ap-texto').value.trim(), tipo: $('ap-tipo').value, desde: $('ap-desde').value, hasta: $('ap-hasta').value, activo: $('ap-activo').checked };
   CFG.configuracion = { nombre: $('c-nombre').value.trim(), contacto: $('c-contacto').value.trim(), github: $('c-github').value.trim(), youtube: $('c-youtube').value.trim(), tiktok: $('c-tiktok').value.trim(), pie: $('c-pie').value.trim() };
@@ -537,7 +542,7 @@ function pintarLanz(){
       '<div class="fila"><div><label>Versión</label><input data-l="version" value="' + esc(l.version) + '"></div>' +
       '<div><label>Fecha</label><input type="date" data-l="fecha" value="' + esc((l.fecha || '').slice(0, 10)) + '"></div></div>' +
       '<div class="fila"><div><label>Estado</label><select data-l="estado">' +
-      [['conteo','⏳ Conteo'],['publicado','✅ Publicado'],['oculto','🙈 Oculto'],['cancelado','🚫 Cancelado']].map(function(p){ return '<option value="' + p[0] + '"' + (l.estado === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' +
+      [['optimizacion','🛠️ En optimización'],['conteo','⏳ Conteo'],['publicado','✅ Publicado'],['oculto','🙈 Oculto'],['cancelado','🚫 Cancelado']].map(function(p){ return '<option value="' + p[0] + '"' + (l.estado === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' +
       '<div><label>Repositorio</label><input data-l="repo" value="' + esc(l.repo) + '"></div></div>' +
       '<div class="acciones"><button class="btn gris chico" data-subir="' + i + '">⬆ Subir</button><button class="btn gris chico" data-bajar="' + i + '">⬇ Bajar</button>' +
       '<button class="btn peligro chico" data-borrar-lanz="' + i + '">🗑 Quitar</button></div>';
@@ -551,8 +556,9 @@ function pintarLanz(){
 function recogerLanz(){
   var filas = $('lista-lanz').children, out = [];
   for(var i = 0; i < filas.length; i++){
-    var o = {};
+    var o = { mensaje: (CFG.lanzamientos[i] && CFG.lanzamientos[i].mensaje) || '' };
     filas[i].querySelectorAll('[data-l]').forEach(function(inp){ o[inp.getAttribute('data-l')] = inp.value.trim(); });
+    if(o.estado === 'optimizacion') o.fecha = '';
     out.push(o);
   }
   CFG.lanzamientos = out;
@@ -582,7 +588,7 @@ function cargarTodo(){
     var enLinea = 0;
     res[1].forEach(function(doc){ var d = doc.data(); if(d && (Date.now() - (d.t || 0)) < 90000) enLinea++; });
     var publicadas = CFG.aplicaciones.filter(function(a){ return a.estado === 'disponible'; }).length;
-    var proximos = CFG.lanzamientos.filter(function(l){ return l.estado === 'conteo'; }).length;
+    var proximos = CFG.lanzamientos.filter(function(l){ return l.estado === 'conteo' || l.estado === 'optimizacion'; }).length;
     var tarjetas = [
       ['📱', CFG.aplicaciones.length, 'Aplicaciones en total'],
       ['✅', publicadas, 'Aplicaciones publicadas'],

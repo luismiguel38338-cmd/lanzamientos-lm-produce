@@ -10,17 +10,20 @@
   "destacado": {
     "app": "Retumbón RD",
     "repo": "retumbero-rd",
-    "titulo": "Versión completa",
-    "fecha": "2026-12-15T04:00:00-04:00"
+    "titulo": "Beta en optimización",
+    "fecha": "",
+    "estado": "optimizacion",
+    "mensaje": "No saldrá hasta tener una beta bien optimizada. Discord oficial en camino. Gracias por la paciencia."
   },
   "lanzamientos": [
     {
       "app": "Retumbón RD",
-      "titulo": "Versión completa",
+      "titulo": "Beta en optimización",
       "version": "",
-      "fecha": "2026-12-15",
-      "estado": "conteo",
-      "repo": "retumbero-rd"
+      "fecha": "",
+      "estado": "optimizacion",
+      "repo": "retumbero-rd",
+      "mensaje": "No saldrá hasta tener una beta bien optimizada. Discord oficial en camino. Gracias por la paciencia."
     },
     {
       "app": "CableLink RD",
@@ -133,5 +136,5 @@
     "tiktok": "",
     "pie": ""
   },
-  "actualizado": "2026-12-10T22:47:35.542Z"
+  "actualizado": "2026-12-12T13:03:48.795516Z"
 }
